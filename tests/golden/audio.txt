@@ -1,0 +1,41 @@
+exit 0
+devs 1 query 0
+bad 32
+open 0
+write 0 flags 12
+write 0 flags 12
+write 0 flags 12
+write 0 flags 12
+four buffers on time, events 4
+position 35280
+unprepare 0 flags 1
+close 0
+busy close 33
+callback 4
+dsound 00000000
+buffer 00000000
+lock 00000000 2052 1948
+volume -10000 pan 8878001e
+notify 00000000
+notifications ok
+status 5
+advance ok
+status 0
+one shot finished 0
+mci 275
+mci status 263
+dinput 00000000
+device keyboard
+keyboard 00000000
+state 8007000c
+acquire 80070057
+format 00000000
+coop 00000000
+acquire 00000000 00000001
+state 00000000
+data 80040207
+unacquire 00000000 00000001
+mouse format 00000000
+mouse axes 3
+buffer 00000000
+size 32

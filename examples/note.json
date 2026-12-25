@@ -1,0 +1,8 @@
+{
+  "name": "Simdows example",
+  "id": "example-note",
+  "mode": "app",
+  "persistence": "temporary",
+  "files": [{ "path": "C:\\work\\hello.txt", "text": "This file came from the configuration.\r\nEdit it, save it, and read it back from the page." }],
+  "start": [{ "command": "C:\\WINDOWS\\system32\\notepad.exe", "args": "C:\\work\\hello.txt" }]
+}

@@ -1,0 +1,16 @@
+exit 0
+load 0
+missing 80029c4a
+lib 2.3 guid 1 count 2
+doc TestLib | A test library
+type IFoo kind 4 funcs 3 vars 0 | Foo object
+  5 inv 1 ret 3 params 3 8 Add count label
+  9 inv 2 ret 5 params Width
+  9 inv 4 ret 24 params 5 Width
+type Color kind 0 funcs 0 vars 3 | -
+  red = -5
+  green = 5
+  blue = 15
+by guid 0 ids 0 5 1 0 unknown 80020006
+find 0 1 id 9
+isname 1

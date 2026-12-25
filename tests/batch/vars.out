@@ -1,0 +1,32 @@
+exit 0
+--- stdout
+Hello|World|llo Wo|World||
+Hello There Hell0 W0rld X World [Heo Word]
+[]
+[] [~0,2]
+34
+137 -35
+78 1
+36
+2
+-3 -2
+1
+1 x 0
+2 y 0
+3 z 0
+b a_c
+bang!
+[]
+foo_1=1
+foo_2=two
+1
+1073750993
+defined
+undefined
+gone
+x;y
+12
+[  two  ]
+--- stderr
+Environment variable nosuchvar_x not defined
+Divide by zero error.

@@ -1,0 +1,22 @@
+exit 0
+start 0
+bind 0
+port 1 listen 0
+connect 0
+send 5
+recv 5 hello
+big 100000
+after shutdown 3 bye end 0
+server saw 100005
+select 1 nb -1 10035
+wait 1 1 ev 1 0 3 ev 20 eof 0
+async -1 10035
+ m1 ev 16 err 0 m0 ev 8 err 0 m1 ev 1 err 0 got 3 m1 ev 32 err 0
+udp 8 -1 10040 timeout -1 10060
+ov -1 997 1 5 later
+refused -1 10061
+04030201 ffffffff 0100000a 127.0.0.1
+host 2 4
+http 80
+gai 0 16 80
+bad -1 10038 cleanup 0

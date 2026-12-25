@@ -1,0 +1,58 @@
+exit 0
+over 0024
+over 0081
+over 0083
+over 0001
+popup 0081
+popup 0083
+popup 0001
+popup 0005 0
+popup 0003
+child 0081
+child 0083
+child 0001
+child 0005 0
+child 0003
+child 0210
+vchild 0081
+vchild 0083
+vchild 0001
+vchild 0005 0
+vchild 0003
+vchild 0210
+vchild 0018 1 0
+zero 0081
+zero 0083
+zero 0001
+zero 0005 0
+zero 0003
+zero 0210
+dflt 0024
+dflt 0081
+dflt 0083
+dflt 0001
+dlg 0030
+dlg 0110
+move 0046
+move 0047
+move 0003
+move 0046
+move 0024
+move 0083
+move 0047
+move 0005 0
+dmove 0046
+dmove 0024
+dmove 0083
+dmove 0047
+dmove 0005 0
+ddlg 0002
+ddlg 0082
+dover 0002
+dover 0002
+dover 0002
+dover 0002
+dover 0082
+dover 0082
+dover 0082
+dover 0082

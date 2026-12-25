@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.exe binary
+*.tlb binary
+*.zip binary
+*.cab binary
+*.png binary
+tests/batch/** -text
+tests/data/** -text
+tests/golden/** -text

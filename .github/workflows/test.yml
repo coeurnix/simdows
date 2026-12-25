@@ -1,0 +1,27 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    # The recorded output comes from Windows, and some tests run the test programs natively.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: rustup target add wasm32-unknown-unknown
+      - run: pip install ziglang
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:arity

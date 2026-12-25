@@ -1,0 +1,15 @@
+exit 0
+init 1
+add 1
+deny 1
+full 0 1344
+2 48 16
+get 1 type 1 size 20 mask 40000000 eq 1
+get2 0
+after delete 1 type 1
+len 96
+self 0 96
+self 1 96 owner 1 dacl 1 1 ctl 8004
+named 0 1 1 1
+entries 0 1 type 0 mask 7
+S-1-1-0

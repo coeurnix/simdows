@@ -1,0 +1,16 @@
+exit 0
+ctor [hello world] 11
+copy [hello world] 11
+empty [] 0
++= [hello world, and more of it than fits] 37
+insert [helloXY world] 13
+erase [loXY world] 10
+replace [l[repl] world] 13
+find 4 7 -1 3 rfind 22 0
+not 35
+substr [world] 5
+cmp 0 -1
+resize [world!!!] 8
+eq 1 lt 0 1
+plus [world!!!+tail] 13
+npos -1

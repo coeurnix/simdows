@@ -1,0 +1,80 @@
+exit 0
+--- stdout
+        1 file(s) copied.
+a.txt
+b.txt
+        1 file(s) copied.
+alpha
+beta
+a.txt
+a2.txt
+ab.txt
+b.txt
+        4 file(s) copied.
+a.bak
+a.txt
+a2.bak
+a2.txt
+ab.bak
+ab.txt
+b.bak
+b.txt
+c.dat
+a.old
+a2.old
+ab.old
+b.old
+c.dat
+        1 file(s) copied.
+        1 file(s) moved.
+        1 file(s) moved.
+10
+c.dat
+b.txt
+ab.txt
+a3.txt
+a.txt
+sub
+e0
+e1
+The system cannot find the file specified.
+e1
+e1
+e1
+removed
+e1
+e1
+C:\w\t
+C:\w\t\sub
+C:\w\t
+C:\w\t\a.txt
+deleted
+4 File(s) copied
+a3.txt
+ab.txt
+b.txt
+c.dat
+
+---------- B.TXT
+beta
+
+---------- B.TXT
+[1]beta
+e0
+beta
+b.txt:beta
+c.dat:1:gamma
+alpha
+beta
+beta
+alpha
+files.bat files .bat
+c.tar .gz c.tar.gz "a b\c.tar.gz"
+--- stderr
+Could Not Find C:\w\t\nosuch.txt
+The system cannot find the file specified.
+The system cannot find the file specified.
+The directory is not empty.
+A subdirectory or file sub already exists.
+The system cannot find the path specified.
+Access is denied.

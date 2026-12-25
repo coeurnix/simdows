@@ -1,0 +1,44 @@
+exit 0
+--- stdout
+a
+b
+c
+d
+a
+quoted
+ci
+nested
+octal
+strings
+a&b | c "q ^& r" ^
+one
+two
+three
+failed
+ok
+in
+block
+in
+block
+appended
+
+semi
+slash
+  lead
+trail 
+at
+multi
+exists
+ECHO is off.
+x2
+a,b;c=d
+%path
+"unclosed & x
+done joined
+sub :sub 1 "two words" two words 3 [] 1 "two words" 3
+shifted "two words" 3
+1 3 []
+after 5
+end
+--- stderr
+err 

@@ -1,0 +1,9 @@
+exit 0
+patched 0 0
+still 1 get 1 inside 1 esi 1234567 set 1 code 77 moved 1
+still 1 get 1 inside 1 esi 1234567 set 1 code 77 moved 2
+still 1 get 1 inside 1 esi 1234567 set 1 code 77 moved 3
+waiter 1 5
+fstat -1 0 5 1
+zone 1 1 0 1
+free inside 0 err 487 size 0 err 87 base 1

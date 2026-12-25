@@ -1,0 +1,16 @@
+exit 0
+open 1
+count 4 -1
+find 1 fields 3
+0 1 [first] 6
+1 1 [one] 4
+2 1 [two, three] 11
+3 1 [0x10] 5
+int 1 16
+match 1 again
+next 1 again 3
+long a,b
+inst 1
+1 World "q"
+4 42
+3 3 ff

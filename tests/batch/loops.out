@@ -1,0 +1,51 @@
+exit 0
+--- stdout
+[one,two;three]
+[k]
+[last]
+[one][two][three four]
+[comment][][]
+[k][=][v w]
+[last][][]
+[ v w]
+[k = v w]
+[last]
+zyx
+ub one,two;three four
+ub k = v w
+ub last
+cmd a.txt
+cmd b.log
+one,two;three
+;
+last
+d1\a.txt a .txt a.txt
+d1\b.log b .log b.log
+dir d1\d2
+a.txt
+c.txt
+5
+3
+1
+1x
+1y
+2x
+2y
+3x
+3y
+a a
+b b
+c c
+"d e" d e
+1
+2
+3
+out
+4
+rec 3
+rec 2
+rec 1
+back 1
+back 2
+back 3
+--- stderr

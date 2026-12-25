@@ -1,0 +1,4 @@
+exit 3
+hwnd 1
+pushed 'hello' paints=1
+quit 3

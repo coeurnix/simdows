@@ -1,0 +1,26 @@
+exit 1
+--- stdout
+ge2
+eq
+9009
+1
+quoted 
+args
+a "b c" d
+9
+first 
+
+got x
+[x][]
+l2 
+inner 
+arg1
+arg2 "two 2"
+"two 2" two 2 one "two 2" three
+[]
+n
+size 0
+4
+6
+--- stderr
+The system cannot find the batch label specified - nolabel

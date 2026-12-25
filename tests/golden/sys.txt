@@ -1,0 +1,89 @@
+exit 0
+pipe 1
+wait 1
+mode 1
+srv connect 1
+part 0 4 234 HELL
+rest 1 6 O PIPE
+trans 1 XYZ
+peek 1 0 0
+srv end 109
+code 7
+none 1 2
+iocp 1 0 0 00000000
+iocp 1 10 1 00000000
+iocp 1 20 2 00000000
+iocp 0 258 1
+assoc 1
+w 1
+fin 1 4 77 1 size 104
+io done 0 4
+sleepex 192
+data
+fcn 1 258
+fcn 0
+fcn 258
+rdc 1 0
+rdc 1 1 act 4 a
+rmdir 1
+cp 1
+job 1
+active 1 total 1
+still 259
+exit 42
+killed 9
+child said [from parent
+err 
+] 109
+all 0
+cnt 4000
+tls ok 4
+sem 0 298
+apc 5
+sleep 192
+mutex 183
+rel 1 0 288
+timers 1
+wt 0
+ver 1 feef04bd 1 1 4 040904b0 1 1
+ver 1 feef04bd 1 1 4 040904b0 1 1
+ver 1 feef04bd 1 1 4 040904b0 1 1
+one|two| sec 12 b=two words quoted [dflt] 4294967293
+struct 1 5 abc
+ft 01c3ff2022d61e40
+dow 0
+dos 3061 0000
+Sun, 29 Feb 2004 11:59:58 PM
+1,234,567.89
+($1,234.50)
+C:\a\c.txt
+cmp 1 1
+map 7
+fold 123
+vv 1
+new 0
+share 1 32
+share 1
+del 0 32
+lock 1 0 33
+size 7 links 1 attr 22
+find Long File Name.text 7
+exists 1 80
+trunc hidden 1 5
+ro 0 5
+attr 80
+copy 1 0 80
+mv 0 183 1
+rd 0 32
+gone 4294967295 2
+map shared
+mf tail 5000
+va 12288 3000 2000 1000 1000 4 4
+res 1 1812
+mod 1 126
+proc 1 127
+env 19 from parent-%NOPE%
+msg Access is denied.
+fmt str is 42 %
+atom 1 1
+clean 1

@@ -1,0 +1,12 @@
+exit 0
+created   dcba
+owner up  cbad
+other up  dcba
+topmost   ecbad
+zero list 0
+list 1 size0 1
+00000002 The system cannot find the file specified.
+80070005 Access is denied.
+80020005 Type mismatch.
+80004002 No such interface supported
+80040154 Class not registered

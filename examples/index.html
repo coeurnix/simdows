@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Simdows embedding example</title>
+<style>body{font:16px/1.5 system-ui;max-width:860px;margin:32px auto;padding:0 16px;color:#1d1b33;background:#f1f1f6}simdows-os{display:block;height:420px;border-radius:12px;overflow:hidden}button{font:inherit;margin:16px 8px 16px 0;padding:6px 14px}pre{background:#fff;padding:12px;border-radius:8px;white-space:pre-wrap;min-height:3em}</style>
+<h1>A Windows program in a page</h1>
+<simdows-os src="note.json"></simdows-os>
+<button id="read">Read the file back</button><button id="cmd">Run a command</button>
+<pre id="out"></pre>
+<script type="module">
+import '../dist/simdows.js';
+const os = document.querySelector('simdows-os'), out = document.querySelector('#out');
+os.addEventListener('output', e => { out.textContent += e.detail.text; });
+document.querySelector('#read').onclick = async () => { out.textContent = new TextDecoder().decode(await os.fs.read('C:\\work\\hello.txt')); };
+document.querySelector('#cmd').onclick = async () => { out.textContent = ''; const job = await os.run('C:\\WINDOWS\\system32\\cmd.exe', '/c ver & dir C:\\work'); const code = await job.exited; out.textContent += `\n[exit code ${code}]`; };
+</script>

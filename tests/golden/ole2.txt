@@ -1,0 +1,27 @@
+exit 0
+create 0
+dup 80030050
+rel 0
+isstg 0 80030002
+open 0
+small 100 5fa54c5e
+BIG 9000 d7291d0c
+edge 4096 eef20800
+empty 0 0
+zip 80030002
+  Big t2 9000
+  sub t1 0
+  edge t2 4096
+  empty t2 0
+  small t2 100
+inner 5000 9c43d55c
+n39 117 90d2a78b
+n0 0 0
+cls 1
+del 0 80030002 ren 0
+tiny 100 5fa54c5e
+m 77 d5655fd7
+open 1 owner 1 avail 1110
+text late r1 fmt abc dib 4x2 px 123456
+destroyclip
+empty 0

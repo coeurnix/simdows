@@ -1,0 +1,10 @@
+node_modules/
+dist/
+core/target/
+*.log
+*.pdb
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http: blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Run 32-bit Windows programs in the browser, with nothing to install.">
+<meta name="theme-color" content="#1d1b33">
+<title>Simdows</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>html,body{margin:0;height:100%;background:#1d1b33;overflow:hidden;overscroll-behavior:none}simdows-os{position:fixed;inset:0}noscript{color:#fff;font:15px system-ui;display:block;padding:40px}</style>
+</head>
+<body>
+<simdows-os autoboot="false"></simdows-os>
+<noscript>Simdows needs JavaScript and WebAssembly.</noscript>
+<script type="module" src="simdows-page.js"></script>
+</body>
+</html>

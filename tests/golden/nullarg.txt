@@ -1,0 +1,9 @@
+exit 0
+1 0 -2
+create 1
+lib 1
+attr 1
+cls 1
+reg 1
+text 0
+len 0

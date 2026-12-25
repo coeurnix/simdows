@@ -1,0 +1,23 @@
+{
+  "name": "simdows",
+  "version": "0.2.0",
+  "description": "Runs unmodified 32-bit Windows XP programs in a web page",
+  "author": "Coeurnix",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node tests/run.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:arity": "node tests/arity.mjs",
+    "bench": "node tests/bench.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

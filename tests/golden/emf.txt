@@ -1,0 +1,11 @@
+exit 0
+direct: ffffff 3c1ec8 dc5a28 3c1ec8 3c1ec8 dc5a28 ffffff dc5a28 ffffff 000000 ffffffff 3c1ec8 ff0000 00ffff 0000ff 00ff00
+bounds 1 1 rec 1 hnd 3 desc 9
+1
+1:1: ffffff 3c1ec8 dc5a28 3c1ec8 3c1ec8 dc5a28 ffffff dc5a28 ffffff 000000 ffffff 3c1ec8 ff0000 00ffff 0000ff 00ff00
+2x dc5a28 dc5a28
+copy 1
+wmf 503040 ffffff ffffff
+win 503040 ffffff ffffff
+xf ffffff 000000 000000
+pen 0

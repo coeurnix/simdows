@@ -1,0 +1,9 @@
+exit 0
+0 style 84c80004 ex 00010100 id 0 frame 1 1
+1 style 40c00004 ex 00000100 id 0 frame 1 1
+2 style 40000404 ex 00010000 id 0 frame 0 0
+3 style 40000404 ex 00010000 id 0 frame 0 0
+4 style 84000404 ex 00010000 id 0 frame 0 0
+5 style 84c00084 ex 00010101 id 0 frame 1 1
+6 style 40000404 ex 00010000 id 0 frame 0 0
+7 style 84c82004 ex 00010500 id 0 frame 1 1

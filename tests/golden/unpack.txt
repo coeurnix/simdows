@@ -1,0 +1,2 @@
+exit 0
+stale results: 0

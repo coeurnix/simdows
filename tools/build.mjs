@@ -1,0 +1,14 @@
+// Build: Rust core -> wasm, JS -> three minified bundles, static files; prints compressed sizes.
+import { build } from 'esbuild'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), D = path.join(R, 'dist'), dev = process.argv.includes('--dev'), p = (...a) => path.join(R, ...a);
+if (!process.argv.includes('--js')) { const r = spawnSync('cargo', ['build', '--release', '--target', 'wasm32-unknown-unknown'], { cwd: p('core'), stdio: ['ignore', 'inherit', 'inherit'] }); if (r.status) process.exit(1); }
+fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D);
+const o = { bundle: true, format: 'esm', target: 'es2022', minify: !dev, sourcemap: dev ? 'inline' : false, legalComments: 'none', logLevel: 'warning', charset: 'utf8' };
+await build({ ...o, entryPoints: { simdows: p('src/host/element.js'), 'simdows-page': p('src/host/main.js') }, outdir: D, splitting: true, chunkNames: 'chunk-[hash]' });
+await build({ ...o, entryPoints: { worker: p('src/host/worker.js') }, outdir: D });
+fs.copyFileSync(p('core/target/wasm32-unknown-unknown/release/simdows_core.wasm'), path.join(D, 'core.wasm'));
+const { logo } = await import('../src/host/art.js'); fs.writeFileSync(path.join(D, 'icon.svg'), logo(64, '#efeeff', '#a9a7ff').replace('<svg class="logo"', '<svg xmlns="http://www.w3.org/2000/svg"').replace(/(<svg[^>]*>)/, '$1<rect width="64" height="64" rx="15" fill="#2a2756"/><g transform="translate(9 9) scale(.72)">').replace('</svg>', '</g></svg>'));
+for (const f of ['index.html', 'manifest.webmanifest']) fs.copyFileSync(p('web', f), path.join(D, f)); for (const f of fs.readdirSync(p('web'))) if (!['index.html', 'manifest.webmanifest', 'sw.js'].includes(f)) fs.cpSync(p('web', f), path.join(D, f), { recursive: true });
+const core = fs.readdirSync(D).filter(f => /\.(js|wasm|svg|webmanifest)$|^index\.html$/.test(f)).sort(); const hash = crypto.createHash('sha256'); for (const f of core) hash.update(fs.readFileSync(path.join(D, f)));
+fs.writeFileSync(path.join(D, 'sw.js'), fs.readFileSync(p('web/sw.js'), 'utf8').replace('__BUILD__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(core.map(f => f === 'index.html' ? './' : f))));
+let t = [0, 0]; for (const f of [...core, 'sw.js']) { const b = fs.readFileSync(path.join(D, f)), z = zlib.brotliCompressSync(b).length; t[0] += b.length; t[1] += z; console.log(f.padEnd(26), String(b.length).padStart(9), String(z).padStart(8) + ' br'); } console.log('total'.padEnd(26), String(t[0]).padStart(9), String(t[1]).padStart(8) + ' br'); fs.writeFileSync(path.join(D, 'size.json'), JSON.stringify({ raw: t[0], brotli: t[1] }));
