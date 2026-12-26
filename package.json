@@ -1,6 +1,6 @@
 {
   "name": "simdows",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Runs unmodified 32-bit Windows XP programs in a web page",
   "author": "Coeurnix",
   "license": "MIT",

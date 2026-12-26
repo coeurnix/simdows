@@ -1,0 +1,12 @@
+{
+  "name": "NetBeans",
+  "id": "demo-netbeans",
+  "persistence": "temporary",
+  "memory": 1024,
+  "disk": ["/files/netbeans-project.simdows"],
+  "files": [
+    { "path": "C:\\", "url": "/files/netbeans-7.0.1-201107282000-ml-javase.zip", "unzip": true },
+    { "path": "C:\\Java", "url": "/files/zulu7.56.0.11-ca-jdk7.0.352-win_i686.zip", "unzip": true }
+  ],
+  "start": [{ "command": "C:\\netbeans\\bin\\netbeans.exe", "args": "--jdkhome C:\\Java\\zulu7.56.0.11-ca-jdk7.0.352-win_i686" }]
+}

@@ -11,6 +11,7 @@ h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.1; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
 .hero p { margin-top: 18px; font-size: 19px; color: #37345a; }
 .hero .pic { border-radius: 12px; box-shadow: 0 24px 60px #2a245055; width: 100%; height: auto; display: block; }
+.hero .cap { display: block; margin-top: 12px; text-align: center; font-size: 15px; color: #37345a; }
 .act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .btn { display: inline-block; border: 0; border-radius: 9px; background: var(--go); color: #fff; font: inherit; font-weight: 600; padding: 11px 20px; text-decoration: none; cursor: pointer; }
 .btn:hover { background: #3a3aa8; }

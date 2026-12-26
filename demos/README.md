@@ -9,14 +9,15 @@
 | `sources.mjs` | Every third-party program: where it comes from, its license and its source code. The programs themselves are not in this repository |
 | `files/` | Our own small programs that the demos open |
 | `web/`, `play.html` | The pages |
-| `prepare.mjs` | Makes the two saved disks, by clicking through Dev-C++'s setup and Eclipse's first start in a headless browser |
+| `prepare.mjs` | Makes the three saved disks, by clicking through Dev-C++'s setup and the first starts of Eclipse and NetBeans in a headless browser |
 | `build.mjs`, `worker.js` | Put everything together in `site/` |
 
 ```
 npm run build
-node demos/build.mjs            # downloads about 360 MB once, checks every file against checksums.json
+node demos/build.mjs            # downloads about 560 MB once, checks every file against checksums.json
 node demos/prepare.mjs devcpp   # only when files/*.simdows are missing, then build again
 node demos/prepare.mjs eclipse
+node demos/prepare.mjs netbeans
 cd demos && npx wrangler dev    # or: npx wrangler deploy
 ```
 

@@ -1,0 +1,11 @@
+{
+  "name": "Blender",
+  "id": "demo-blender",
+  "persistence": "temporary",
+  "console": false,
+  "files": [
+    { "path": "C:\\", "url": "/files/blender-2.49b-windows.zip", "unzip": true },
+    { "path": "C:\\Scenes\\snowman.py", "url": "/files/snowman.py" }
+  ],
+  "start": [{ "command": "C:\\blender-2.49b-windows\\blender.exe", "args": "-P C:\\Scenes\\snowman.py" }]
+}

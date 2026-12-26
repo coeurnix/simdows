@@ -1,0 +1,12 @@
+{
+  "name": "Fractint",
+  "id": "demo-fractint",
+  "persistence": "temporary",
+  "files": [{ "path": "C:\\Downloads\\fractint.msi", "url": "/files/FractIntSetup-21.00.beta5.msi" }],
+  "install": [{ "command": "C:\\Downloads\\fractint.msi", "args": "/qn" }],
+  "start": [{
+    "command": "C:\\Program Files\\Stone Soup Group\\FractInt for Windows\\fractint.exe",
+    "args": "@pars\\fractint.par/Hypnoteyes float=yes video=F6",
+    "cwd": "C:\\Program Files\\Stone Soup Group\\FractInt for Windows"
+  }]
+}

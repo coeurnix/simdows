@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simdows: old Windows programs in your browser</title>
-<meta name="description" content="Run 32-bit Windows XP programs in a web page. Try Eclipse, Quake III, OpenTTD, Dwarf Fortress and more, or drop in your own.">
+<meta name="description" content="Run 32-bit Windows XP programs in a web page. Try Eclipse, NetBeans, Blender, Quake III, OpenTTD, Dwarf Fortress and more, or drop in your own.">
 <meta property="og:title" content="Simdows: old Windows programs in your browser">
 <meta property="og:image" content="https://simdows.coeurnix.workers.dev/shots/eclipse.jpg">
 <link rel="icon" href="/app/icon.svg" type="image/svg+xml">
@@ -18,11 +18,11 @@
     <p>Simdows runs unmodified 32-bit programs from the Windows XP years. They stay inside the page: no files of yours, no network, nothing to install.</p>
     <div class="act"><a class="btn" href="/app/">Open the desktop</a><a class="btn alt" href="https://github.com/coeurnix/simdows">Code and downloads</a></div>
   </div>
-  <a href="/play/eclipse"><img class="pic" src="/shots/eclipse.jpg" width="1280" height="800" alt="Eclipse with a Java project, and the fireworks window it started, on the Simdows desktop"></a>
+  <a href="/play/eclipse"><img class="pic" src="/shots/eclipse.jpg" width="1280" height="800" alt="Eclipse with a Java project, and the fireworks window it started, on the Simdows desktop"><span class="cap">Eclipse, running a Java program it just compiled. Try it</span></a>
 </div></header>
 <div class="wrap">
+<section><h2>Work</h2><p class="lead">Development environments, compilers, 3D and installers. What you change here is gone when you close the page.</p><div class="grid"><!--work--></div></section>
 <section><h2>Play</h2><div class="grid"><!--play--></div></section>
-<section><h2>Work</h2><p class="lead">Editors, compilers and installers. What you change here is gone when you close the page.</p><div class="grid"><!--work--></div></section>
 <section><h2>Put a program in your own page</h2><p class="lead">A demo is one HTML element and a short JSON file that names the original download. Your page can also write files, start programs and read what they print.</p>
 <div class="two"><pre>&lt;script type="module" src="simdows.js"&gt;&lt;/script&gt;
 &lt;simdows-os src="barrage.json"&gt;&lt;/simdows-os&gt;</pre><pre>{ "name": "Barrage", "mode": "fullscreen",

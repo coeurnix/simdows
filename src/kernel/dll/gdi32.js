@@ -96,7 +96,7 @@ const ST = {};
 function stock(i) {
   const k = P.stock ??= {}; if (k[i]) return k[i]; let o;
   if (i < 6) o = new Brush(i === 5 ? 1 : 0, [0xffffff, 0xc0c0c0, 0x808080, 0x404040, 0, 0][i]); else if (i < 9) o = new Pen(i === 8 ? 5 : 0, 0, i === 6 ? 0xffffff : 0);
-  else if (i === 15) o = new Palette(sys256().slice(0, 20)); else o = new Font({ face: [10, 11, 16].includes(i) ? 'Courier New' : i === 17 ? 'Tahoma' : 'MS Sans Serif', h: i === 17 ? -11 : [10, 11, 16].includes(i) ? 12 : -11, w: 0, weight: i === 13 ? 700 : 400, italic: 0, pitch: [10, 11, 16].includes(i) ? 1 : 0 });
+  else if (i === 15) o = new Palette(sys256().slice(0, 20)); else o = new Font({ face: [10, 11, 16].includes(i) ? 'Courier New' : i === 17 ? 'Tahoma' : 'MS Sans Serif', h: { 10: 12, 11: 13, 16: 15 }[i] ?? -11, w: [10, 11, 16].includes(i) ? 8 : 0, weight: i === 13 ? 700 : 400, italic: 0, pitch: [10, 11, 16].includes(i) ? 1 : 0 });
   o.stock = true; return k[i] = o;
 }
 export const stockObj = stock;

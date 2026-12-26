@@ -15,9 +15,10 @@ export function realize(f) {
   const css0 = (loaded.has(f.face.toLowerCase()) ? 0 : MAP.find(x => x[0].test(f.face))?.[1]) || (f.face ? `"${f.face.replace(/"/g, '')}",` : '') + (mono ? '"Courier New",monospace' : serif ? '"Times New Roman",serif' : 'Arial,sans-serif');
   let em = f.ht < 0 ? -f.ht : f.ht === 0 ? 12 : f.ht / 1.17;
   const mk = em => { m = { em, css: `${f.italic ? 'italic ' : ''}${f.weight >= 600 ? 'bold ' : ''}${em}px ${css0}`, id: key, sx: 1 }; if (ctx) { ctx.font = m.css; const t = ctx.measureText('Mg'); m.asc = Math.round(t.fontBoundingBoxAscent ?? em * .93); m.desc = Math.round(t.fontBoundingBoxDescent ?? em * .22); m.ave = Math.max(1, Math.round(ctx.measureText('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ').width / 52)); m.max = Math.ceil(ctx.measureText('W').width); } else { m.asc = Math.round(em * .95); m.desc = Math.round(em * .25); m.ave = Math.round(em * .5); m.max = Math.ceil(em); } m.h = m.asc + m.desc; return m; };
-  mk(em); if (f.ht > 0 && m.h !== f.ht) mk(em * f.ht / m.h);
-  if (f.w && Math.abs(f.w) !== m.ave) { m.sx = Math.abs(f.w) / m.ave; m.ave = Math.abs(f.w); }
+  mk(em); if (f.ht > 0 && m.h !== f.ht) { mk(em * f.ht / m.h); m.asc += f.ht - m.h; m.h = f.ht; }
   m.adv = new Map(); m.lead = Math.max(0, m.h - Math.round(m.em)); m.mono = ctx ? (ctx.font = m.css, Math.abs(ctx.measureText('i').width - ctx.measureText('W').width) < .01) : mono;
+  // Every character of a monospaced font advances by exactly the average width, and none is wider.
+  const w = Math.abs(f.w); if (w && w !== m.ave) { m.sx = w / (m.mono && ctx ? ctx.measureText('W').width : m.ave); m.max = Math.ceil(m.max * m.sx); m.ave = w; } if (m.mono) m.max = m.ave;
   cache.set(key, m); return m;
 }
 export function advance(m, c) { let a = m.adv.get(c); if (a === undefined) { if (c < 32) a = 0; else if (ctx) { ctx.font = m.css; a = Math.round(ctx.measureText(String.fromCharCode(c)).width * m.sx); } else a = m.ave; m.adv.set(c, a); } return a; }

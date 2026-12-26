@@ -1,0 +1,7 @@
+exit 0
+10: height 12 average 8 maximum 8 extent 160
+11: height 13 average 8 maximum 8 extent 160
+16: height 15 average 8 maximum 8 extent 160
+Courier New: average 11 extent 220
+network 0 1 path 0 ''
+computer 0 1

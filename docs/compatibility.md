@@ -22,6 +22,10 @@ Each was run unmodified in headless Edge on one Windows 11 computer. Frame rates
 | Sun JDK 1.1.8, J2SDK 1.3.1 and JRE 1.2.2 | Install with their own InstallShield setups; Swing programs run, `javac` compiles |
 | Eclipse SDK 2.1.3 on J2SDK 1.3.1 | Creates a project and a class, edits, compiles and runs it |
 | Eclipse 3.7.2 with Java tools on OpenJDK 7 (Zulu) | Starts in about 20 seconds; editing, building and running a Swing program work. Needs `"memory": 1024` |
+| NetBeans IDE 7.0.1 on OpenJDK 7 (Zulu) | Starts in about 35 seconds; the form designer works, and a sample project compiles and runs. Needs `"memory": 1024` |
+| Blender 2.49b | Loads a scene from a Python script and renders it with shadows in seconds; exporting AVI files is not supported |
+| Fractint for Windows 21.00 beta 5 | Installs from its MSI package; drawing, zooming, menus and color cycling work |
+| GIMP 2.6.12 | Installs and opens its windows, but is not usable yet: the menu bar is missing and one plug-in crashes |
 | Forte for Java CE 1.0 (NetBeans) | Installs with InstallShield 6 and starts to the full IDE. Its console shows two `NullPointerException`s from window activation at start; cause not yet known |
 | Half-Life: Uplink (demo) | Installs and plays, 60 frames per second (OpenGL) |
 | Unreal Tournament demo | Installs; a match with computer opponents plays at 60 frames per second (Direct3D 7) |
