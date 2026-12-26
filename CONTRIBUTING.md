@@ -10,7 +10,7 @@ They must not be based on:
 
 - source code or disassembly of Windows, leaked or otherwise,
 - source code of other emulators or compatibility layers, such as Wine or ReactOS,
-- files copied from Windows or from a Microsoft redistributable.
+- files copied from Windows or from a Microsoft redistributable. (The four public root certificates in `src/kernel/roots.js` are the only exception.)
 
 Please don't attach commercial programs to issues. A link or a name and version is enough.
 

@@ -19,7 +19,7 @@ function stub(file, name, sub, ver, desc) {
   const e = node(v, 'VS_VERSION_INFO', 0, q => w(q, 0xfeef04bd, 0x10000, V[0] << 16 | V[1], V[2] << 16 | V[3], V[0] << 16 | V[1], V[2] << 16 | V[3], 0x3f, 0, 0x40004, name ? 1 : 2), [q => node(q, 'StringFileInfo', 1, null, [q => node(q, '040904B0', 1, null, Object.entries(S).map(([k, x]) => q => node(q, k, 1, x)))]), q => node(q, 'VarFileInfo', 1, null, [q => { const r = al(wstr(q + 6, 'Translation')); w(r, 0x04b00409); h(q, r + 4 - q, 4, 0); return r + 4; }])]);
   w(p + 76, e - v); return b;
 }
-const SYSV = { comctl32: '5.82.2900.5512', shell32: '6.0.2900.5512', shlwapi: '6.0.2900.5512', msvcrt: '7.0.2600.5512', oleaut32: '5.1.2600.5512', riched20: '5.30.23.1230', wininet: '6.0.2900.5512', urlmon: '6.0.2900.5512', msi: '3.1.4001.5512', d3d9: '5.3.2600.5512', d3d8: '5.3.2600.5512', ddraw: '5.3.2600.5512', dsound: '5.3.2600.5512', dinput8: '5.3.2600.5512', dinput: '5.3.2600.5512' };
+const SYSV = { comctl32: '5.82.2900.5512', shell32: '6.0.2900.5512', shlwapi: '6.0.2900.5512', msvcrt: '7.0.2600.5512', oleaut32: '5.1.2600.5512', riched20: '5.30.23.1230', wininet: '6.0.2900.5512', urlmon: '6.0.2900.5512', msi: '3.1.4001.5512', msxml3: '8.100.1048.0', msxml6: '6.20.1099.0', msvcp60: '6.0.8168.0', d3d9: '5.3.2600.5512', d3d8: '5.3.2600.5512', ddraw: '5.3.2600.5512', dsound: '5.3.2600.5512', dinput8: '5.3.2600.5512', dinput: '5.3.2600.5512' };
 class Sys extends Data { constructor(mk, len = LEN) { super({ read: (d, o) => { d.set((this.b ??= mk()).subarray(o, o + d.length)); } }, 0, len); this.sys = true; this.dirty = false; } own(cap) { this.sys = false; super.own(cap); } }
 const PROGS = new Map();
 /** Register a program: prog('ping.exe', 3, function* (args, tail) { ... return exitCode; }) */

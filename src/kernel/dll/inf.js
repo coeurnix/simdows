@@ -1,5 +1,5 @@
 // Setup information files (setupapi): parsing, line access, section installation and file queues; plus the last seldom-used exports of other libraries.
-import { K, P, A, W, H, Obj, DLLS, u8, r32, w32, wn, api, api2, alias, fail, newHandle, closeHandle, malloc } from '../rt.js';
+import { K, P, A, W, H, Obj, DLLS, u8, r32, w32, wn, api, api2, alias, fail, newHandle, closeHandle, malloc, wake, until } from '../rt.js'; import { spawn } from '../boot.js'; import { native, modAt, res } from '../pe.js'; import { cab, safe } from '../archive.js'; import { verOf } from './misc.js';
 import { abs } from './kernel32.js'; import { Data } from '../vfs.js'; import { SZ, EXPAND, BIN, DWORD, MULTI, FOLDERS } from '../registry.js';
 const LD = { 10: 'C:\\WINDOWS', 11: 'C:\\WINDOWS\\system32', 12: 'C:\\WINDOWS\\system32\\drivers', 17: 'C:\\WINDOWS\\inf', 18: 'C:\\WINDOWS\\Help', 20: 'C:\\WINDOWS\\Fonts', 24: 'C:', 25: 'C:\\WINDOWS', 30: 'C:', 50: 'C:\\WINDOWS\\system', 53: 'C:\\Documents and Settings\\User', 54: 'C:' };
 /** Split a line into fields: commas separate, quotes protect, "" is a quote, ; starts a comment. */
@@ -11,7 +11,7 @@ class Inf {
     this.str = new Map((this.sec.get('strings')?.l ?? []).map(l => [l.k?.toLowerCase(), l.f.join(',')]));
   }
   x(s) { return s?.replace(/%([^%]*)%/g, (a, n) => n === '' ? '%' : this.str.get(n.toLowerCase()) ?? this.ld(n) ?? a) ?? ''; }
-  ld(n) { if (!/^-?\d+$/.test(n)) return null; n = +n; if (n === 1) return this.dir; if (n >= 16384) return FOLDERS[n - 16384]?.[1] ?? null; return LD[n & 0x7fff] ?? null; }
+  ld(n) { if (!/^-?\d+$/.test(n)) return null; n = +n; if (this.dirs?.has(n)) return this.dirs.get(n); if (n === 1) return this.dir; if (n >= 16384) return FOLDERS[n - 16384]?.[1] ?? null; return LD[n & 0x7fff] ?? null; }
   lines(s) { return this.sec.get(s.toLowerCase())?.l ?? null; }
 }
 const open = p => { const n = K.vfs.get(p); return n?.data ? new Inf(p, n.data.bytes()) : null; }, I = h => H(h, 'Inf')?.inf;
@@ -28,18 +28,32 @@ function addreg(f, sec, del) {
   }
 }
 const dest = (f, sec) => { const l = f.lines('DestinationDirs') ?? [], e = l.find(x => x.k?.toLowerCase() === sec.toLowerCase()) ?? l.find(x => x.k?.toLowerCase() === 'defaultdestdir'); if (!e) return LD[11]; const d = f.ld(e.f[0]) ?? LD[11]; return e.f[1] ? d + '\\' + f.x(e.f[1]) : d; };
-const cp = (from, to) => { const n = K.vfs.get(from); return n?.data ? !!K.vfs.put(to, n.data.bytes().slice()) || true : false; };
+/** File version as a number, or 0. */
+const fv = p => { const b = K.vfs.get(p)?.data && verOf(p); if (b) { const d = new DataView(b.buffer, b.byteOffset, b.length); for (let i = 32; i + 52 < b.length && i < 200; i += 4) if (d.getUint32(i, true) === 0xfeef04bd) return d.getUint32(i + 8, true) * 2 ** 32 + d.getUint32(i + 12, true); } return 0; };
+// Flag 32 keeps a newer file. Built-in system libraries always stay.
+const cp = (from, to, fl = 0) => { const n = K.vfs.get(from), o = K.vfs.get(to); if (o?.data?.sys && !native(o.name) || n?.data && o?.data && fl & 0x20 && fv(to) > fv(from)) return true; return n?.data ? !!K.vfs.put(to, n.data.bytes().slice()) || true : false; };
 /** Run one installation section. Returns false when a source file is missing. */
 function install(f, sec, src, flags = 0xffff) {
   let ok = true; const ls = f.lines(sec + '.ntx86') ?? f.lines(sec + '.nt') ?? f.lines(sec); if (!ls) return false;
   for (const l of ls) { const k = l.k?.toLowerCase(), a = l.f.map(s => f.x(s)).filter(Boolean);
-    if (k === 'copyfiles' && flags & 0x10) for (const s of a) { if (s[0] === '@') { const n = s.slice(1); ok = cp(srcfile(f, n, src), dest(f, sec) + '\\' + n) && ok; } else { const d = dest(f, s); for (const e of f.lines(s) ?? []) { const to = f.x(e.f[0]), from = f.x(e.f[1]) || to; ok = cp(srcfile(f, from, src), d + '\\' + to) && ok; } } }
+    if (k === 'copyfiles' && flags & 0x10) for (const s of a) { if (s[0] === '@') { const n = s.slice(1); ok = cp(srcfile(f, n, src), dest(f, sec) + '\\' + n) && ok; } else { const d = dest(f, s); for (const e of f.lines(s) ?? []) { const to = f.x(e.f[0]), from = f.x(e.f[1]) || to; ok = cp(srcfile(f, from, src), d + '\\' + to, +f.x(e.f[3]) || 0) && ok; } } }
     else if (k === 'delfiles' && flags & 0x10) for (const s of a) { const d = dest(f, s); for (const e of f.lines(s) ?? []) { const n = K.vfs.get(d + '\\' + f.x(e.f[0])); if (n?.data) K.vfs.remove(n); } }
     else if (k === 'delreg' && flags & 4) for (const s of a) addreg(f, s, true); else if (k === 'addreg' && flags & 4) for (const s of a) addreg(f, s);
     else if (k === 'updateinis' && flags & 1) for (const s of a) for (const e of f.lines(s) ?? []) { const [file, sc, , nw] = e.f.map(x => f.x(x)), m = /^([^=]*)=?(.*)$/.exec(nw ?? ''); if (nw) { const t = W.sz, q = [sc, m[1], m[2], file.includes('\\') ? file : 'C:\\WINDOWS\\' + file].map(x => { const p = malloc((x.length + 1) * t); W.put(p, x); return p; }); DLLS.kernel32.fns.get('WritePrivateProfileStringW').f(...q); } }
   } return ok;
 }
 function srcfile(f, n, src) { const base = src ?? f.dir, e = (f.lines('SourceDisksFiles') ?? []).find(l => (l.k ?? l.f[0]).toLowerCase() === n.toLowerCase()), sub = e?.f[1] ? f.x(e.f[1]) : '', disk = e && (f.lines('SourceDisksNames') ?? []).find(l => l.k === e.f[0]), dp = disk?.f[3] ? f.x(disk.f[3]).replace(/^\\/, '') : ''; for (const d of [[base, dp, sub], [base, sub], [base]]) { const p = d.filter(Boolean).join('\\') + '\\' + n; if (K.vfs.get(p)) return p; } return base + '\\' + n; }
+const ROOTK = p => { const i = p.indexOf('\\'); return (ROOT[p.slice(0, i).toUpperCase()] ?? p.slice(0, i)) + p.slice(i); };
+/** Run a command line and wait for it. */
+function* exec(cmd, cwd) { const p = spawn(null, cmd, { parent: P, cwd }); wake(); if (typeof p === 'number') return -1; while (!p.dead) yield { test: () => p.dead || undefined, until: until(50) }; return p.exit | 0; }
+/** A whole setup section with the additions of advpack: commands before and after, and DLL registration. */
+function* setup(f, sec, src, flags = 0xffff) {
+  const ls = f.lines(sec + '.ntx86') ?? f.lines(sec + '.nt') ?? f.lines(sec); if (!ls) return false; const each = k => ls.filter(l => l.k?.toLowerCase() === k).flatMap(l => l.f).flatMap(s => f.lines(f.x(s).replace(/:\d+$/, '')) ?? []), cwd = src ?? f.dir;
+  for (const l of ls.filter(l => l.k?.toLowerCase() === 'customdestination')) for (const e of f.lines(f.x(l.f[0])) ?? []) { const [s] = e.f, q = f.lines(s)?.[0]; if (!q || !e.k) continue; const [h, k, v, , d] = q.f.map(x => f.x(x)), r = h && K.reg.get(ROOTK(h + '\\' + k), v ?? ''), at = (typeof r === 'string' ? r.replace(/\0.*$/, '') : d ?? '').replace(/\\$/, ''); if (at) for (const i of e.k.split(',')) (f.dirs ??= new Map()).set(+i, at); }
+  for (const l of each('runpresetupcommands')) yield* exec(f.x(full(l)), cwd); const reg = function* (p, u) { if (K.vfs.get(p)?.data && !K.vfs.get(p).data.sys) yield* exec(`C:\\WINDOWS\\system32\\regsvr32.exe /s ${u ? '/u ' : ''}"${p}"`, cwd); };
+  for (const l of each('unregisterocxs')) yield* reg(f.x(l.f[0]), 1); const ok = install(f, sec, src, flags); for (const l of each('registerocxs')) yield* reg(f.x(l.f[0])); for (const l of each('registerdlls')) if (Number(l.f[3] || 1) & 1) yield* reg([f.ld(l.f[0]) ?? LD[11], f.x(l.f[1]), f.x(l.f[2])].filter(Boolean).join('\\'));
+  for (const l of each('runpostsetupcommands')) yield* exec(f.x(full(l)), cwd); return ok;
+}
 const mkinf = p => { const f = open(p); if (!f) return 0; const o = new Obj('Inf'); o.inf = f; return newHandle(o); };
 api2('setupapi', C => ({
   SetupOpenInfFile(n, c, st, err) { const s = C.s(n); if (err) w32(err, 0); const h = mkinf(/\\/.test(s) ? abs(s) : 'C:\\WINDOWS\\inf\\' + s); return h || fail(2, -1); },
@@ -47,12 +61,24 @@ api2('setupapi', C => ({
   SetupGetLineCount(h, s) { const f = I(h); return f?.lines(C.s(s))?.length ?? fail(0xe0000101 | 0, -1); }, SetupGetLineByIndex(h, s, i, p) { const f = I(h), l = f?.lines(C.s(s)); return l && i >>> 0 < l.length ? ctx(p, h, secs(f).indexOf(C.s(s).toLowerCase()), i) : fail(0xe0000102 | 0); },
   SetupGetStringField(c, i, p, n, req) { const s = field(c, i); return s === null ? fail(0xd) : give(C, s, p, n, req); }, SetupGetMultiSzField(c, i, p, n, req) { const [f, l] = line(c); if (!l) return fail(0xd); return give(C, l.f.slice(i - 1).map(s => f.x(s) + '\0').join(''), p, n, req); },
   SetupGetLineText(c, h, s, k, p, n, req) { let l, f; if (c) [f, l] = line(c); else { f = I(h); l = f?.lines(C.s(s))?.find(x => x.k?.toLowerCase() === C.s(k).toLowerCase()); } return l ? give(C, f.x(l.f.join(',')), p, n, req) : fail(0xe0000102 | 0); },
-  SetupInstallFromInfSection(o, h, s, fl, key, src, cf, cb, cx, di, dd) { const f = I(h); return f && install(f, C.s(s), src ? abs(C.s(src)) : null, fl) ? 1 : fail(f ? 2 : 6); }, SetupInstallFilesFromInfSection(h, l, q, s, src, cf) { const f = I(h); return f && install(f, C.s(s), src ? abs(C.s(src)) : null, 0x10) ? 1 : fail(f ? 2 : 6); },
-  InstallHinfSection(w, i, cmd, show) { const m = /^\s*(\S+)\s+(\d+)\s+(.*?)\s*$/.exec(C.s(cmd)); if (!m) return; const f = open(abs(m[3].replace(/^"|"$/g, ''))); if (f) install(f, m[1]); },
+  *SetupInstallFromInfSection(o, h, s, fl, key, src, cf, cb, cx, di, dd) { const f = I(h); return f && (yield* setup(f, C.s(s), src ? abs(C.s(src)) : null, fl)) ? 1 : fail(f ? 2 : 6); }, SetupInstallFilesFromInfSection(h, l, q, s, src, cf) { const f = I(h); return f && install(f, C.s(s), src ? abs(C.s(src)) : null, 0x10) ? 1 : fail(f ? 2 : 6); },
+  SetupOpenAppendInfFile(n, h, err) { const f = I(h), g = n && open(abs(C.s(n))); if (!f) return fail(6); if (n && !g) return fail(2); for (const [k, s] of g ? g.sec : []) { const o = f.sec.get(k); if (o) o.l.push(...s.l); else f.sec.set(k, s); } for (const [k, s] of g ? g.str : []) if (!f.str.has(k)) f.str.set(k, s); f.names = null; return 1; }, SetupSetDirectoryId(h, id, p) { const f = I(h); if (!f) return fail(6); if (id) (f.dirs ??= new Map()).set(id, C.s(p).replace(/\\$/, '')); else f.dirs = null; return 1; },
+  *InstallHinfSection(w, i, cmd, show) { const m = /^\s*(\S+)\s+(\d+)\s+(.*?)\s*$/.exec(C.s(cmd)); if (!m) return; const f = open(abs(m[3].replace(/^"|"$/g, ''))); if (f) yield* setup(f, m[1]); },
   SetupQueueCopy(q, root, sp, sf, desc, tag, td, tf, fl) { const o = H(q, 'FileQ'); if (!o) return fail(6); const s = p => p ? C.s(p).replace(/\\$/, '') : ''; const n = s(sf); o.q.push([[s(root), s(sp), n].filter(Boolean).join('\\'), s(td) + '\\' + (s(tf) || n)]); return 1; },
   *SetupCommitFileQueue(own, q, cb, cx) { const o = H(q, 'FileQ'); if (!o) return fail(6); let ok = 1; for (const [a, b] of o.q.splice(0)) if (!cp(abs(a), abs(b))) ok = 0; return ok || fail(2); },
 }));
 api('setupapi', { SetupCloseInfFile(h) { if (I(h)) closeHandle(h); }, SetupFindNextLine(c, p) { const f = I(r32(c)); if (!f) return fail(6); return find(r32(c), secs(f)[r32(c + 8)], null, p, r32(c + 12) + 1); }, SetupGetFieldCount(c) { return line(c)[1]?.f.length ?? 0; }, SetupGetIntField(c, i, p) { const s = field(c, i), v = s === null ? NaN : Number(s || 0); if (Number.isNaN(v)) return fail(0xd); w32(p, v); return 1; }, SetupGetBinaryField(c, i, p, n, req) { const [, l] = line(c); if (!l) return fail(0xd); const b = hex(l.f.slice(i - 1)); if (req) w32(req, b.length); if (!p) return 1; if (n < b.length) return fail(122); u8.set(b, p); return 1; }, SetupOpenFileQueue() { const o = new Obj('FileQ'); o.q = []; return newHandle(o); }, SetupCloseFileQueue(q) { closeHandle(q); return 1; } });
+// ---- advpack ------------------------------------------------------------------------------------------------------------
+const infat = (C, dir, n) => open(/[\\/]/.test(n) || !dir ? abs(n) : dir + '\\' + n) ?? open('C:\\WINDOWS\\inf\\' + n), def = s => s || 'DefaultInstall', E = n => 0x80070000 | n;
+{ const mk = C => ({
+  *LaunchINFSectionEx(w, i, cmd, show) { const m = split(C.s(cmd)), f = infat(C, null, m[0]); return f ? (yield* setup(f, def(m[1]))) ? 0 : E(2) : E(2); }, *LaunchINFSection(w, i, cmd, show) { const m = split(C.s(cmd)), f = infat(C, null, m[0]); if (f) yield* setup(f, def(m[1])); return 0; },
+  *RunSetupCommand(w, cmd, sec, dir, title, ph, fl, rs) { const c = C.s(cmd), d = dir ? abs(C.s(dir)) : P.cwd; if (ph) w32(ph, 0); if (fl & 1) { const f = infat(C, d, c); return f && (yield* setup(f, def(sec ? C.s(sec) : ''), d)) ? 0 : E(2); } return (yield* exec(c, d)) === -1 ? E(2) : 0; },
+  *ExecuteCab(w, p, rs) { const d = C.s(r32(p)), f = r32(p + 4) && infat(C, null, C.s(r32(p + 4))); return f && (yield* setup(f, def(C.s(p + 8)))) ? 0 : E(2); },
+  ExtractFiles(c, dir, fl, list, a, b) { const n = K.vfs.get(abs(C.s(c))), z = n?.data && cab(n.data.bytes()), want = list ? C.s(list).toLowerCase().split(':') : null; if (!z) return E(2); for (const e of z) if (safe(e.name) && (!want || want.includes(e.name.toLowerCase()))) if (!K.vfs.put(abs(C.s(dir)) + '\\' + e.name, e.bytes())) return E(112); return 0; },
+  GetVersionFromFile(f, hi, lo, v) { const x = v ? fv(abs(C.s(f))) : 0; w32(hi, Math.floor(x / 2 ** 32)); w32(lo, x % 2 ** 32); return 0; }, *RegInstall(h, s, t) { const m = modAt(h), r = m && res(m, 'REGINST', 'REGINST'); if (!r) return E(1813); const f = new Inf(m.path, u8.slice(r.a, r.a + r.n)); f.str.set('_mod_path', m.path); for (let i = 0, n = t ? r32(t) : 0, e = t && r32(t + 4); i < n; i++) f.str.set(C.s(r32(e + 8 * i)).toLowerCase(), C.s(r32(e + 8 * i + 4))); return install(f, C.s(s)) ? 0 : E(2); }, DelNode(p, f) { const n = K.vfs.get(abs(C.s(p))); if (n?.parent) K.vfs.remove(n); return 0; },
+  AdvInstallFile(w, sd, sf, dd, df, fl, r) { return cp(abs(C.s(sd)) + '\\' + C.s(sf), abs(C.s(dd)) + '\\' + (df && C.s(df) || C.s(sf)), fl) ? 0 : E(2); }, TranslateInfString(f, s, t, k, p, n, r, x) { const i = infat(C, null, C.s(f)), l = i?.lines(C.s(t))?.find(l => l.k?.toLowerCase() === C.s(k).toLowerCase()); return l ? give(C, i.x(l.f.join(',')), p, n, r) ? 0 : E(122) : E(2); }, RebootCheckOnInstall(w, f, s, r) { return 1; },
+}), o = mk(A), q = {}; for (const k in o) q[k] = o[k]; api('advpack', q); api2('advpack', mk); }
+api('advpack', { *DoInfInstall(p) { const s = i => r32(p + 4 * i), f = infat(A, null, A.s(s(2))); return f && (yield* setup(f, def(s(4) ? A.s(s(4)) : ''), s(3) ? abs(A.s(s(3))).replace(/\\$/, '') : null)) ? 1 : 0; }, IsNTAdmin(r, p) { return 1; }, NeedRebootInit() { return 0; }, NeedReboot(x) { return 0; }, OpenINFEngine(a, b, c, d, e) { return E(120); }, CloseINFEngine(h) { return 0; } });
 K.inf = (path, sec) => { const f = open(path); return f ? install(f, sec) : false; };
 // ---- the rest --------------------------------------------------------------------------------------------------------
 const F = (d, n) => DLLS[d].fns.get(n).f, NOTF = 0x80070490 | 0;

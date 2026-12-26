@@ -8,3 +8,9 @@ Thumbs.db
 .vscode/
 .idea/
 __pycache__/
+demos/.cache/
+demos/site/
+demos/parts.json
+demos/files/*.simdows
+demos/.wrangler/
+/release/

@@ -1,0 +1,36 @@
+{
+  "name": "Eclipse",
+  "id": "demo-eclipse",
+  "persistence": "temporary",
+  "memory": 1024,
+  "disk": [
+    "/files/eclipse-project.simdows"
+  ],
+  "files": [
+    {
+      "path": "C:\\",
+      "url": "/files/eclipse-platform-3.7.2-win32.zip",
+      "unzip": true
+    },
+    {
+      "path": "C:\\eclipse\\dropins\\jdt\\eclipse",
+      "url": "/files/org.eclipse.jdt-3.7.2.zip",
+      "unzip": true
+    },
+    {
+      "path": "C:\\Java",
+      "url": "/files/zulu7.56.0.11-ca-jre7.0.352-win_i686.zip",
+      "unzip": true
+    },
+    {
+      "path": "C:\\eclipse\\eclipse.ini",
+      "url": "/files/eclipse.ini"
+    }
+  ],
+  "start": [
+    {
+      "command": "C:\\eclipse\\eclipse.exe",
+      "args": "-data C:\\workspace"
+    }
+  ]
+}

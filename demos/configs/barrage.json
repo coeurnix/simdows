@@ -1,0 +1,8 @@
+{
+  "name": "Barrage",
+  "id": "demo-barrage",
+  "mode": "fullscreen",
+  "persistence": "temporary",
+  "files": [{ "path": "C:\\Games", "url": "/files/barrage-1.0.5-win32.zip", "unzip": true }],
+  "start": ["C:\\Games\\barrage-1.0.5-win32\\barrage.exe"]
+}

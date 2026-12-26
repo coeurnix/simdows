@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A C compiler in a web page: embedding Simdows</title>
+<meta name="description" content="A page that compiles and runs C with a Windows compiler, using the Simdows element.">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<style>
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 24px; }
+.lab label, .lab b { font-weight: 600; font-size: 15px; display: block; margin-bottom: 6px; }
+textarea, #out { width: 100%; height: 420px; margin: 0; border-radius: 10px; padding: 16px; font: 14px/1.5 ui-monospace, Consolas, monospace; tab-size: 4; }
+textarea { border: 1px solid var(--line); background: #fff; color: var(--ink); resize: vertical; }
+#out { white-space: pre-wrap; }
+#screen { display: block; width: 100%; height: 480px; border-radius: 10px; overflow: hidden; margin-top: 16px; }
+#screen.off { position: absolute; left: -9999px; width: 900px; }
+.note { color: var(--soft); font-size: 15px; align-self: center; }
+@media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<section><div class="brand"><img src="/app/icon.svg" alt="">Simdows</div><p><a href="/">← All demos</a></p>
+<h1>A Windows C compiler behind a text box</h1>
+<p class="lead">This page writes your code to a file, runs tcc.exe and then your program, and shows what they print. Windows that your program opens appear below. Everything happens in this tab.</p>
+<div class="lab">
+<div><label for="code">main.c</label><textarea id="code" spellcheck="false"></textarea></div>
+<div><b>Output</b><pre id="out" role="log">Press Run.</pre></div>
+</div>
+<div class="act"><button class="btn" id="run">Compile and run</button><button class="btn alt" id="ex">Example with a window</button><span class="note" id="note"></span></div>
+<simdows-os id="screen" class="off" src="/demos/embed-tcc.json" autoboot="false"></simdows-os></section>
+<section><h2>All of the code that matters</h2><p class="lead">The element does the rest. The <a href="https://github.com/coeurnix/simdows/blob/main/docs/embedding.md">embedding guide</a> lists every option, method and event.</p>
+<pre style="margin-top:20px">await os.boot();
+os.addEventListener('output', e =&gt; { out.textContent += e.detail.text; });
+
+await os.fs.write('C:\\work\\main.c', new TextEncoder().encode(code.value));
+const tcc = await os.run('C:\\tcc\\tcc.exe', 'main.c -o main.exe -luser32 -lgdi32', { cwd: 'C:\\work' });
+if (await tcc.exited === 0) await os.run('C:\\work\\main.exe', '', { cwd: 'C:\\work' });</pre></section>
+<footer><p>The compiler is <a href="https://bellard.org/tcc/">TinyCC 0.9.27</a>, LGPL 2.1, <a href="https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2">source code</a>. Simdows is open source under the MIT license, by Coeurnix.</p></footer>
+</div>
+<script type="module" src="/app/simdows.js"></script>
+<script type="module" src="/embed.js"></script>
+</body>
+</html>

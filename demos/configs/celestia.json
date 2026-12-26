@@ -1,0 +1,8 @@
+{
+  "name": "Celestia",
+  "id": "demo-celestia",
+  "persistence": "temporary",
+  "files": [{ "path": "C:\\Downloads\\celestia-setup.exe", "url": "/files/celestia-win32-1.3.2.exe" }],
+  "install": [{ "command": "C:\\Downloads\\celestia-setup.exe", "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" }],
+  "start": ["C:\\Program Files\\Celestia\\celestia.exe"]
+}

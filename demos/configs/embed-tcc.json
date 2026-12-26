@@ -1,0 +1,17 @@
+{
+  "name": "TinyCC",
+  "id": "embed-tcc",
+  "mode": "app",
+  "persistence": "temporary",
+  "files": [
+    {
+      "path": "C:\\",
+      "url": "/files/tcc-0.9.27-win32-bin.zip",
+      "unzip": true
+    }
+  ],
+  "directories": [
+    "C:\\work"
+  ],
+  "console": false
+}

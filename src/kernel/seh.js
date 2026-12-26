@@ -41,6 +41,7 @@ function* dispatch(rec, ctx) {
   const code = r32(rec);
   if (P.uef) { w32(low, rec); w32(low + 4, ctx); const r = yield call(P.uef, low); if (r === -1) { loadCtx(ctx); return REDIRECT; } if (r === 1) throw new Exit(code); }
   const e = new Fatal(`${NAMES[code] ?? 'Unhandled exception 0x' + (code >>> 0).toString(16)} in ${place(r32(ctx + 0xb8))}`);
+  if (K.cfg.debug) { const sp = r32(ctx + 0xc4), c = []; for (let i = 0; i < 160 && c.length < 24 && P.vm.ok(sp + 4 * i, 4); i++) { const w = place(r32(sp + 4 * i)); if (w[0] !== '0' || !i) c.push(`${(4 * i).toString(16)}:${w}`); } K.host.log(`stack at ${(sp >>> 0).toString(16)}: ${c.join(' ')}`); }
   e.code = code; throw e;
 }
 const NAMES = { [0xC0000005 | 0]: 'Access violation', [0xC0000094 | 0]: 'Integer division by zero', [0xC000001D | 0]: 'Illegal instruction', [0xC00000FD | 0]: 'Stack overflow', [0x80000003 | 0]: 'Breakpoint', [0xE06D7363 | 0]: 'Unhandled C++ exception', 0x0EEDFADE: 'Unhandled Delphi exception' };
@@ -82,7 +83,8 @@ api('kernel32', {
     return val;
   },
   SetUnhandledExceptionFilter(f) { const o = P.uef | 0; P.uef = f; return o; },
-  *UnhandledExceptionFilter(p) { if (P.uef) return yield [P.uef, p]; return 0; },
+  /** Delphi passes a stack frame in place of the context and takes 0 for "continue"; with 1 it shows its own message. */
+  *UnhandledExceptionFilter(p) { const own = r32(r32(p + 4)) >>> 16 !== 1; if (P.uef) { const r = yield [P.uef, p]; if (r) return r; } return own ? 1 : 0; },
   AddVectoredExceptionHandler(first, h) { (P.veh ??= [])[first ? 'unshift' : 'push'](h); return h; },
   RemoveVectoredExceptionHandler(h) { P.veh = (P.veh ?? []).filter(x => x !== h); return 1; },
   RtlCaptureContext(c) { saveCtx(c, r32(SP), SP + 4); },

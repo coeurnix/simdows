@@ -1,0 +1,7 @@
+{
+  "name": "simdows",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "site", "binding": "ASSETS", "html_handling": "auto-trailing-slash" }
+}

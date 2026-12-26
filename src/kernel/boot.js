@@ -7,8 +7,8 @@ import { setup16 } from './setup16.js';
 
 export function splitCmd(s) { const o = []; let cur = '', q = false, any = false; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '\\') { let n = 0; while (s[i] === '\\') { n++; i++; } if (s[i] === '"') { cur += '\\'.repeat(n >> 1); if (n & 1) cur += '"'; else i--; } else { cur += '\\'.repeat(n); i--; } any = true; } else if (c === '"') { q = !q; any = true; } else if ((c === ' ' || c === '\t') && !q) { if (any) o.push(cur); cur = ''; any = false; } else { cur += c; any = true; } } if (any) o.push(cur); return o; }
 /** Resolve the executable named by a command line; handles unquoted paths containing spaces. */
-function resolve(app, cmd, cwd, home) {
-  const v = K.vfs, path = (K.env.get('PATH')?.[1] ?? '').split(';');
+function resolve(app, cmd, cwd, home, env) {
+  const v = K.vfs, path = (env.get('PATH')?.[1] ?? '').split(';');
   const find = (n, search) => { for (const e of /\.\w{1,4}$/.test(n) ? ['', '.exe'] : ['.exe', '']) { const f = n + e; if (/[\\/:]/.test(f)) { const p = v.abs(f, cwd); if (v.get(p)?.data) return p; } else for (const d of search ? [...home ? [home] : [], cwd, 'C:\\WINDOWS\\system32', 'C:\\WINDOWS', ...path] : [cwd]) { const p = v.abs(d + '\\' + f); if (v.get(p)?.data) return p; } } return null; };
   if (app) return find(app, false);
   cmd = cmd.trimStart();
@@ -22,8 +22,9 @@ K.env = defaultEnv();
 /** Start a program. Returns Process or a Win32 error number. */
 export function spawn(app, cmd, o = {}) {
   const cwd = o.cwd ? K.vfs.abs(o.cwd) : 'C:';
-  const path = resolve(app, cmd ?? app, cwd, o.parent?.dir);
+  const path = resolve(app, cmd ?? app, cwd, o.parent?.dir, o.parent?.env ?? o.env ?? K.env);
   if (!path) return 2;
+  if (/\.(bat|cmd)$/i.test(path)) return spawn('C:\\WINDOWS\\system32\\cmd.exe', `cmd /c "${cmd ?? app}"`, o);
   if (K.procs.size >= (K.cfg.maxProcesses ?? 32)) return 1455;
   const img = new pe.PE(K.vfs.get(path).data.bytes());
   if (!img.ok) { const q = setup16(path, cmd); if (q) return spawn(q[0], q[1], { ...o, cwd: q[2] }); K.lastWhy = img.why; return 193; }

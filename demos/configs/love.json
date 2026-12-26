@@ -1,0 +1,11 @@
+{
+  "name": "Snow day",
+  "id": "demo-love",
+  "mode": "app",
+  "persistence": "temporary",
+  "files": [
+    { "path": "C:\\", "url": "/files/love-0.10.2-win32.zip", "unzip": true },
+    { "path": "C:\\Snow day\\main.lua", "url": "/files/snowday.lua" }
+  ],
+  "start": [{ "command": "C:\\love-0.10.2-win32\\love.exe", "args": "\"C:\\Snow day\"" }]
+}

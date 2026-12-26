@@ -12,6 +12,8 @@ export class Win {
   get C() { return this.uni ? W : A; } get visible() { return !!(this.style & 0x10000000); } get child() { return (this.style & 0xc0000000) === 0x40000000; } get top() { let w = this; while (w.parent && w.parent !== desk) w = w.parent; return w; }
   get cw() { return this.c[2] - this.c[0]; } get ch() { return this.c[3] - this.c[1]; } get w() { return this.r[2] - this.r[0]; } get hh() { return this.r[3] - this.r[1]; }
 }
+/** Folders shown by the file manager. Its windows are not real ones, but installers look for them (class CabinetWClass) and close them. */
+K.folders = new Map(); export const openFolder = path => { for (const [h, p] of K.folders) if (p.toLowerCase() === path.toLowerCase()) K.folders.delete(h); K.folders.set(0x7f0000 + (K.foldn = (K.foldn ?? 0) + 2), path); K.host.post({ t: 'folder', path }); };
 export const desk = new Win(0x10010); desk.style = 0x10000000; desk.cls = { name: '#32769', atom: 0x8001, style: 0, extra: [], bg: 0 }; desk.proc = 0; wins.set(desk.h, desk);
 export function setScreen(w, h, tb = 0) { screen.w = w; screen.h = h; desk.r = [0, 0, w, h]; desk.c = [0, 0, w, h]; K.work = [0, 0, w, h - tb]; }
 setScreen(1024, 768);
@@ -134,7 +136,7 @@ export function findPaint(w, t) { if (!w.visible || w.style & 0x20000000) return
 export const paintable = t => { for (const k of desk.kids) if (k.p === t.p) { const f = findPaint(k, t); if (f) return f; } return null; };
 /** Perform NC paint and background erase if pending; returns true if erased. */
 export function* prep(w, dc) { if (w.ncp) { w.ncp = false; yield* send(w, 0x85, 1, 0); } if (w.erase && w.upd) { w.erase = false; const d = dc ?? wdc(w, 0, w.upd); const r = yield* send(w, 0x14, d.h, 0); if (!dc) rel(d); if (!r) w.erase = true; w.noer = !r; return r; } return 1; }
-export function* update(w, all = true) { if (!shown(w)) return; if (needs(w)) { yield* prepnc(w); if (w.upd?.length) yield* send(w, 0xf); } if (all) for (const k of w.kids.slice().reverse()) if (k.t === T) yield* update(k); }
+export function* update(w, all = true) { if (!shown(w)) return; if (needs(w)) { yield* prepnc(w); if (w.upd?.length) yield* send(w, 0xf); } if (all) for (const k of w.kids.filter(k => !(k.ex & 0x20)).concat(w.kids.filter(k => k.ex & 0x20).reverse())) if (k.t === T) yield* update(k); }
 export function* prepnc(w) { if (w.ncp) { w.ncp = false; yield* send(w, 0x85, 1, 0); } }
 
 // ---- z-order, geometry -------------------------------------------------------------------------------
@@ -166,7 +168,7 @@ export function* setPos(w, after, x, y, cx, cy, f) {
     if (w.parent !== desk && w.parent) { if (was && (!vis || mv || sz)) inval(w.parent, vis ? rg.sub([old], [nr]) : [old], true); if (vis && (!was || mv || sz || f & 0x20)) { w.ncp = true; if (!was || mv || f & 0x100 || w.cls.style & 3 && csz || oc.join() !== w.c.join() && (oc[0] !== w.c[0] || oc[1] !== w.c[1])) inval(w, null, true); else if (csz) inval(w, rg.sub([[0, 0, w.cw, w.ch]], [[0, 0, oc[2] - oc[0], oc[3] - oc[1]]]), true); } }
     else if (vis && (!was || sz || f & 0x20)) { w.ncp = true; if (!was || w.cls.style & 3 && csz || oc[0] !== w.c[0] || oc[1] !== w.c[1]) inval(w, null, true); else if (csz) inval(w, rg.sub([[0, 0, w.cw, w.ch]], [[0, 0, oc[2] - oc[0], oc[3] - oc[1]]]), true); }
   }
-  if (!(f & 0x400) || sz || mv) { const p = malloc(28); wn(p, w.h, after?.h ?? 0, x, y, cx, cy, f | (csz ? 0 : 0x800) | (mv ? 0 : 0x1000) | (mv ? 0 : 2) | (sz ? 0 : 1)); yield* send(w, 0x47, 0, p); mfree(p); }
+  if (sz || mv || csz || (f & 0x400 ? 0 : (f & 0xe4) !== 4)) { const p = malloc(28); wn(p, w.h, after?.h ?? 0, x, y, cx, cy, f | (csz ? 0 : 0x800) | (mv ? 0 : 0x1000) | (mv ? 0 : 2) | (sz ? 0 : 1)); yield* send(w, 0x47, 0, p); mfree(p); }
   if (f & 0x80 && !w.dead) yield* hidden(w);
   if (!(f & 0x10) && !w.child && f & 0x40 && !w.dead) yield* activate(w); else if (!(f & 0x10) && !(f & 4) && !w.child && w.visible && !w.dead) yield* activate(w);
   return 1;

@@ -12,6 +12,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "serve": "node tools/serve.mjs",
+    "package": "node tools/package.mjs",
     "test": "node tests/run.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:arity": "node tests/arity.mjs",

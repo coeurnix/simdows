@@ -1,6 +1,8 @@
 // Pack file, dual-slot index, snapshots, clones, crash recovery, quota failure and portable packages.
 import { ok, eq, throws, done } from '../check.mjs';
 import { Store, MemHandle, pack, unpack } from '../../src/kernel/store.js';
+import { diffTree, diffReg, freeze } from '../../src/kernel/disk.js'; import { dump } from '../../src/kernel/vfs.js';
+const full = async (v, r, config, gz) => new Uint8Array(await (await pack({ config, tree: a => dump(v.drives.get('C:'), a), reg: r.dump() }, gz)).arrayBuffer());
 const enc = s => new TextEncoder().encode(s), dec = b => new TextDecoder().decode(b), txt = (v, p) => { const n = v.get(p); return n ? dec(n.data.bytes()) : null; };
 const H = () => [new MemHandle(), new MemHandle(), new MemHandle()], at = h => new Store(h[0], [h[1], h[2]]);
 const copy = h => h.map(x => { const n = new MemHandle(); n.b = x.b.slice(); return n; });
@@ -29,9 +31,22 @@ const copy = h => h.map(x => { const n = new MemHandle(); n.b = x.b.slice(); ret
   s.save('a', e.vfs, e.reg); const f = at(h).open('a').vfs; ok('files written before the failure stay intact', f.get('C:\\p').data.bytes().every(x => x === 1) && f.get('C:\\q').data.bytes().every(x => x === 2));
 }
 {
-  const s = at(H()), e = s.open('a'); e.vfs.put('C:\\app\\run.exe', enc('MZ..')); e.reg.set('HKLM\\Software\\Q', 'n', 'v'); const p = await pack(e.vfs, e.reg, { name: 'Pkg', start: 'C:\\app\\run.exe' }), u = await unpack(p);
+  const s = at(H()), e = s.open('a'); e.vfs.put('C:\\app\\run.exe', enc('MZ..')); e.reg.set('HKLM\\Software\\Q', 'n', 'v'); const p = await full(e.vfs, e.reg, { name: 'Pkg', start: 'C:\\app\\run.exe' }), u = await unpack(p);
   eq('a package round-trips', [u.config.name, txt(u.vfs, 'C:\\app\\run.exe'), u.reg.get('HKLM\\Software\\Q', 'n')], ['Pkg', 'MZ..', 'v']); await throws('an expanding package is stopped at the limit', () => unpack(p, 100), /beyond/); await throws('garbage is refused', () => unpack(new Uint8Array(64)), /not a Simdows/);
-  const raw = await pack(e.vfs, e.reg, {}, false); await throws('a truncated package is refused', () => unpack(raw.subarray(0, 200)), /truncated/); const mk = tree => { const j = enc(JSON.stringify({ v: 1, config: {}, tree })), b = new Uint8Array(12 + j.length); b.set(enc('SIMDOWS1')); new DataView(b.buffer).setUint32(8, j.length, true); b.set(j, 12); return b; };
+  const raw = await full(e.vfs, e.reg, {}, false); await throws('a truncated package is refused', () => unpack(raw.subarray(0, 200)), /truncated/); const mk = tree => { const j = enc(JSON.stringify({ v: 1, config: {}, tree })), b = new Uint8Array(12 + j.length); b.set(enc('SIMDOWS1')); new DataView(b.buffer).setUint32(8, j.length, true); b.set(j, 12); return b; };
   await throws('path separators in names are refused', () => unpack(mk(['C:', 16, 0, 0, [['..\\x', 32, 0, 0, 0, 0]]])), /invalid file name/); await throws('".." is refused', () => unpack(mk(['C:', 16, 0, 0, [['..', 16, 0, 0, []]]])), /invalid file name/); await throws('extents outside the package are refused', () => unpack(mk(['C:', 16, 0, 0, [['x', 32, 0, 0, 0, 99999]]])), /damaged/);
+}
+{ // change sets: every kind of difference, applied to a second copy of the starting state
+  const s = at(H()), e = s.open('a'), v = e.vfs, r = e.reg, R = 'HKCU\\Software\\T', C = v => v.drives.get('C:'); for (const [p, t] of [['same', 's'], ['edit', 'old'], ['gone', 'g'], ['Case', 'c'], ['d\\deep\\x', 'x'], ['del\\y', 'y'], ['swap', 'file'], ['swap2\\z', 'z']]) v.put('C:\\t\\' + p, enc(t)); r.set(R, 'keep', 1); r.set(R, 'num', 1); r.set(R, 'drop', 'x'); r.set(R + '\\Sub\\K', 'a', 'b'); r.set(R + '\\Old', 'a', 'b');
+  const start = await full(v, r, {}), root = freeze(C(v)), reg = r.dump(), used = v.usage(); eq('nothing changed gives an empty change set', [diffTree(root, C(v), () => 0), diffReg(reg, r.dump())], [null, null]);
+  v.get('C:\\t\\edit').data.write(enc('NEW!'), 1); v.remove(v.get('C:\\t\\gone')); v.move(v.get('C:\\t\\Case'), 'C:\\t\\CASE'); v.put('C:\\t\\d\\deep\\n', enc('n')); v.remove(v.get('C:\\t\\del')); v.remove(v.get('C:\\t\\swap')); v.put('C:\\t\\swap\\in', enc('in')); v.remove(v.get('C:\\t\\swap2')); v.put('C:\\t\\swap2', enc('now a file')); v.mkdirs('C:\\t\\empty'); v.get('C:\\t\\d').attr = 0x12;
+  r.set(R, 'num', 2); r.at(R).vals.delete('drop'); r.set(R + '\\Sub\\K', 'c', ['1', '2']); r.at(R).keys.delete('old'); r.set(R + '\\New', '', 'dflt');
+  eq('the starting state is not affected by later writes', dec(root.kids.get('t').kids.get('edit').data.bytes()), 'old');
+  const names = []; diffTree(root, C(v), d => (names.push(dec(d.bytes())), 0)); eq('unchanged files are left out', names.sort(), ['c', 'in', 'n', 'now a file', 'oNEW!']);
+  const set = new Uint8Array(await (await pack({ config: { name: 'D' }, on: 'x', tree: a => diffTree(root, C(v), a), reg: diffReg(reg, r.dump()) })).arrayBuffer()), t = await unpack(start), u = await unpack(set); t.vfs.quota = 1e6; u.apply(t.vfs, t.reg);
+  const list = n => n.kids ? [n.name, n.attr, [...n.kids.values()].map(list).sort((a, b) => a[0] < b[0] ? -1 : 1)] : [n.name, n.attr, n.mtime, dec(n.data.bytes())], keys = d => [d[0], [...d[1]].sort(), d[2].map(keys).sort((a, b) => a[0] < b[0] ? -1 : 1)]; eq('a change set recreates files and folders', list(C(t.vfs)), list(C(v))); eq('a change set recreates the registry', keys(t.reg.dump()), keys(r.dump())); eq('change sets are marked', [u.on, u.vfs], ['x', undefined]);
+  const small = await unpack(start); small.vfs.quota = used + 2; throws('a change set cannot exceed the storage limit', () => u.apply(small.vfs, small.reg), /storage limit/);
+  s.save('a', v, r); s.setBase('a', 'y'); v.put('C:\\t\\edit', enc('third')); s.save('a', v, r); const q = at([s.p, ...s.i]), b = q.ix.envs.a.base; eq('the store keeps the starting state', [b.on, txt(q.mount(b.tree, b.reg).vfs, 'C:\\t\\edit'), txt(q.open('a').vfs, 'C:\\t\\edit')], ['y', 'oNEW!', 'third']);
+  s.prep = 'a'; s.save('a', v, r); const f = at([s.p, ...s.i]).open('a'); eq('an environment whose preparation was interrupted starts again', [f.fresh, f.vfs.get('C:\\t')], [true, null]);
 }
 done();

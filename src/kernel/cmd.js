@@ -1,5 +1,5 @@
 // Command interpreter: batch language, variables, FOR/IF, redirection and pipelines.
-import { K, P, H, wake, createThread, closeHandle, release } from './rt.js';
+import { openFolder } from './win.js'; import { K, P, H, wake, createThread, closeHandle, release } from './rt.js';
 import { Pipe, PipeEnd, openFile, held, running } from './dll/kernel32.js'; import { short, wildcard } from './vfs.js'; import { spawn } from './boot.js'; import * as sh from './shell.js';
 import { prog, put, get, line, all, dec, enc, std } from './programs.js';
 
@@ -122,12 +122,12 @@ export class Shell {
   find(n) { const X = (this.get('PATHEXT') ?? '.COM;.EXE;.BAT;.CMD').toLowerCase().split(';'), tryd = p => { const e = /\.[^.\\]*$/.exec(p)?.[0].toLowerCase(); if (e) { const f = V().get(p); if (f?.data) return f; } for (const x of X) { const f = V().get(p + x); if (f?.data) return f; } return null; }; if (/[\\/:]/.test(n)) return tryd(this.abs(n)); for (const d of [this.cwd, ...(this.get('PATH') ?? '').split(';').filter(Boolean)]) { const f = tryd(V().abs(unq(d) + '\\' + n, this.cwd)); if (f) return f; } return null; }
   *ext(t, called) {
     const m = /^("[^"]*"?|[^\s,;="\/])+/.exec(t)?.[0] ?? t, name = unq(m), f = this.find(name), rest = t.slice(m.length);
-    if (!f) { yield* this.err(`'${name}' is not recognized as an internal or external command,\r\noperable program or batch file.`); this.el = called ? 1 : 9009; return this.el; }
+    if (!f) { yield* this.err(`'${name}' is not recognized as an internal or external command,\r\noperable program or batch file.`); this.el = called ? 1 : 9009; return 1; }
     if (/\.(bat|cmd)$/i.test(f.name)) { if (called || !this.batch) return yield* this.run(f, m, rest); const r = yield* this.run(f, m, rest); const e = new Ret(); this.batch.rc = r; throw e; }
     if (!/\.(exe|com|scr)$/i.test(f.name)) { const r = sh.open(f.path, 'open', { args: rest.trim(), cwd: this.cwd, parent: P }); if (r.err) { this.el = 1; return yield* this.err(r.why ?? E.file); } this.post(r); return 0; }
     return yield* this.spawn(f.path, t, this.batch || this.once);
   }
-  post(r) { if (r.folder) K.host.post({ t: 'folder', path: r.folder }); else if (r.url) K.host.post({ t: 'url', url: r.url }); else if (r.builtin) K.host.post({ t: 'openfile', kind: r.builtin, path: r.path }); }
+  post(r) { if (r.folder) openFolder(r.folder); else if (r.url) K.host.post({ t: 'url', url: r.url }); else if (r.builtin) K.host.post({ t: 'openfile', kind: r.builtin, path: r.path }); }
   *spawn(path, cmd, wait, o = {}) {
     const con = this.io.every((x, i) => x && x === std(i)); const p = spawn(path, cmd, { parent: P, cwd: this.cwd, env: new Map([...this.env].filter(([k]) => k[0] !== '=')), ...(con ? {} : { std: this.io }), ...o }); wake();
     if (typeof p === 'number') { yield* this.err(p === 193 ? `${path} is not a valid Win32 application.${K.lastWhy ? '\r\n' + K.lastWhy : ''}` : p === 5 ? E.acc : E.file); this.el = p === 193 ? 193 : 1; return this.el; } if (!wait && !p.console || wait === null) { this.el = 0; return 0; } if (!p.dead) yield { test: () => p.dead || undefined }; this.el = p.exit | 0; return this.el;

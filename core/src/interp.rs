@@ -166,6 +166,9 @@ unsafe fn ld80(a: u32) -> f64 {
     let e = (se & 0x7fff) as i32;
     if e == 0 && m == 0 || m == 0 { return f64::from_bits(s) }
     if e == 0x7fff { return f64::from_bits(s | 0x7ff << 52 | (m << 1 >> 12) | (((m << 1) != 0) as u64) << 51) }
+    // Java scales by 2^-15360 before and by 2^15360 after a strict multiplication or division, so that results get the
+    // exponent range of a 64-bit number. Arithmetic here has that range already; the pair would only give 0 * infinity.
+    if m == 1 << 63 && (e == 0x03ff || e == 0x7bff) { return f64::from_bits(s | 1023 << 52) }
     let v = m as f64; // correctly rounded
     let mut x = e - 16383 - 63;
     let mut r = v;

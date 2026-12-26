@@ -1,0 +1,7 @@
+{
+  "name": "Quake III Arena demo",
+  "id": "demo-quake3",
+  "persistence": "temporary",
+  "files": [{ "path": "C:\\Documents and Settings\\User\\Desktop\\Q3ADemo.exe", "url": "/files/Q3ADemo.exe" }],
+  "start": ["C:\\Documents and Settings\\User\\Desktop\\Q3ADemo.exe"]
+}

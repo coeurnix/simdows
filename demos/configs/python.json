@@ -1,0 +1,14 @@
+{
+  "name": "Python 2.7",
+  "id": "demo-python",
+  "persistence": "temporary",
+  "files": [
+    { "path": "C:\\Downloads\\python-2.7.18.msi", "url": "/files/python-2.7.18.msi" },
+    { "path": "C:\\Documents and Settings\\User\\Desktop\\snowflake.py", "url": "/files/snowflake.py" }
+  ],
+  "install": [{ "command": "C:\\WINDOWS\\system32\\msiexec.exe", "args": "/i C:\\Downloads\\python-2.7.18.msi /qn" }],
+  "start": [
+    { "command": "C:\\Python27\\pythonw.exe", "args": "C:\\Python27\\Lib\\idlelib\\idle.pyw \"C:\\Documents and Settings\\User\\Desktop\\snowflake.py\"" },
+    { "command": "C:\\Python27\\pythonw.exe", "args": "\"C:\\Documents and Settings\\User\\Desktop\\snowflake.py\"" }
+  ]
+}

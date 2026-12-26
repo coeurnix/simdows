@@ -1,0 +1,11 @@
+{
+  "name": "Installers",
+  "id": "demo-installers",
+  "persistence": "temporary",
+  "files": [
+    { "path": "C:\\Documents and Settings\\User\\Desktop\\npp.7.8.6.Installer.exe", "url": "/files/npp.7.8.6.Installer.exe" },
+    { "path": "C:\\Documents and Settings\\User\\Desktop\\KeePass-1.20-Setup.exe", "url": "/files/KeePass-1.20-Setup.exe" },
+    { "path": "C:\\Documents and Settings\\User\\Desktop\\7z920.msi", "url": "/files/7z920.msi" }
+  ],
+  "start": ["C:\\Documents and Settings\\User\\Desktop\\npp.7.8.6.Installer.exe"]
+}

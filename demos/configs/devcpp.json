@@ -1,0 +1,28 @@
+{
+  "name": "Dev-C++",
+  "id": "demo-devcpp",
+  "persistence": "temporary",
+  "disk": [
+    "/files/devcpp.simdows"
+  ],
+  "files": [
+    {
+      "path": "C:\\Projects\\plasma.cpp",
+      "url": "/files/plasma.cpp"
+    },
+    {
+      "path": "C:\\Projects\\plasma.dev",
+      "url": "/files/plasma.dev"
+    },
+    {
+      "path": "C:\\Projects\\plasma.layout",
+      "url": "/files/plasma.layout"
+    }
+  ],
+  "start": [
+    {
+      "command": "C:\\Dev-Cpp\\devcpp.exe",
+      "args": "C:\\Projects\\plasma.dev"
+    }
+  ]
+}

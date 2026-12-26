@@ -1,0 +1,16 @@
+{
+  "name": "Neverball",
+  "id": "demo-neverball",
+  "mode": "fullscreen",
+  "persistence": "temporary",
+  "files": [
+    {
+      "path": "C:\\Games",
+      "url": "/files/neverball-1.6.0.zip",
+      "unzip": true
+    }
+  ],
+  "start": [
+    "C:\\Games\\neverball-1.6.0\\neverball.exe"
+  ]
+}

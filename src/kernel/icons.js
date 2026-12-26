@@ -1,12 +1,22 @@
 // Icons, cursors and image resources.
 import { K, P, u8, u32, s32, r32, r16, w32, w16, wn, malloc, mfree, A } from './rt.js';
-import { G, Surf, blit, fill, compat, del, bmi, dibSurf, DC, objDel, Bitmap, mksurf } from './dll/gdi32.js';
+import { G, Surf, blit, fill, compat, del, bmi, dibSurf, DC, objDel, Bitmap, mksurf, sys256 } from './dll/gdi32.js';
 import { res, modAt, RID, rlist } from './pe.js';
 
 const icons = new Map(); let ni = 0x30001;
 export class Icon { constructor(w, h, px, hx, hy) { this.h_ = ni += 4; this.w = w; this.h = h; this.px = px; this.hx = hx ?? w >> 1; this.hy = hy ?? h >> 1; this.pid = P?.id; icons.set(this.h_, this); } }
 K.icon = h => icons.get(h) ?? null; K.hooks.exit.push(p => { for (const i of icons.values()) i.sf?.delete(p.id); });
 export const icon = K.icon, killicon = h => { const i = icons.get(h); if (!i || i.shared) return i ? 1 : 0; icons.delete(h); return 1; };
+/** Straight RGBA from device-dependent AND and XOR bits, as CreateIcon gets them. */
+export function ddb(w, h, bpp, a, x) {
+  const o = new Uint8Array(w * h * 4), d = new Uint32Array(o.buffer), st = (w * bpp + 15 >> 4) * 2, ms = (w + 15 >> 4) * 2, pal = bpp <= 8 ? sys256() : null; let al = false;
+  for (let y = 0, q = 0; y < h; y++) for (let i = 0; i < w; i++, q++) {
+    const s = x + y * st + (i * bpp >> 3); let c = bpp === 32 ? r32(s) : bpp === 24 ? u8[s] | u8[s + 1] << 8 | u8[s + 2] << 16 : bpp === 16 ? (v => (v & 31) << 3 | (v >> 5 & 63) << 10 | (v >> 11) << 19)(r16(s)) : bpp === 8 ? pal[u8[s]] : (v => pal[v < 8 ? v : 240 + v])(u8[s] >> (i & 1 ? 0 : 4) & 15);
+    if (bpp === 32 && c >>> 24) al = true; d[q] = (c & 0xff) << 16 | c & 0xff00 | c >> 16 & 0xff | c & 0xff000000;
+  }
+  if (!al) for (let y = 0, q = 3; y < h; y++) for (let i = 0; i < w; i++, q += 4) o[q] = a && u8[a + y * ms + (i >> 3)] >> (7 - (i & 7)) & 1 ? 0 : 255;
+  return o;
+}
 /** Decode an icon image (BITMAPINFOHEADER with XOR+AND masks) to straight RGBA. */
 export function decode(p, n, cur, png) {
   let hx, hy; if (cur) { hx = r16(p); hy = r16(p + 2); p += 4; } if (r32(p) === 0x474e5089) return null; const w = r32(p + 4), h = r32(p + 8) / 2 | 0, bpp = r16(p + 14); if (w <= 0 || h <= 0 || w > 512) return null; const pal = p + r32(p), nc = bpp <= 8 ? r32(p + 32) || 1 << bpp : 0, st = (w * bpp + 31 >> 5) * 4, ms = (w + 31 >> 5) * 4, x0 = pal + nc * 4, m0 = x0 + st * h; const o = new Uint8Array(w * h * 4); let al = false;

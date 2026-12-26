@@ -1,67 +1,89 @@
-# Simdows OS
+# Simdows
 
-![The Simdows desktop with a folder, a command prompt and Notepad](docs/desktop.png)
+**Old Windows programs, in your browser.**
 
-Simdows runs unmodified 32-bit Windows programs in a web page. It is an original implementation of the Windows XP SP3 user-mode environment: x86 code is translated to WebAssembly as it runs, and the Win32 API is provided by JavaScript and WebAssembly written from public documentation and behavioural tests. It contains no Microsoft code and no code from other emulators or compatibility layers.
+[![Eclipse 3.7 running in Simdows, with the Java fireworks program it just compiled](demos/web/shots/eclipse.jpg)](https://simdows.coeurnix.workers.dev/play/eclipse)
 
-This is a **public testing release**. Many programs work, many will not. [What works and what doesn't](docs/compatibility.md) is kept honest on purpose.
+That is Eclipse from 2012, the original Windows download, in a browser tab. It has just compiled a small Java program and started it in a second Java virtual machine. Nobody installed anything, and it doesn't matter whether the computer underneath is a Mac, a Linux laptop or a Windows PC.
 
-- No installation, account or server: everything runs in the visitor's browser, also offline after the first visit.
-- About 510 KB to download (Brotli), about 0.1 s to start.
-- A desktop with file manager, command prompt, notepad and settings, or a single program embedded in your page.
-- A start page where you pick an environment, or drop a program to run it at once.
-- Drag files and folders in, and drag them out again. Folders can be packed into a ZIP file.
-- Batch files, and the command line tools that installers rely on.
-- Several tabs at the same time, each with its own environment.
-- Snapshots, clones, full export and import, disposable sessions. Everything stays in the browser's private storage.
+Simdows runs unmodified 32-bit programs from the Windows XP years. It translates their machine code to WebAssembly while they run, and answers their calls to Windows with its own implementation of them. There is no copy of Windows inside.
 
-Among the programs that ran: Eclipse 2.1 on Sun's J2SDK 1.3, Half-Life: Uplink, the Unreal Tournament and Quake III demos, Python 2.7 and Notepad++.
+## Use it
 
-## Try it
+**In your browser:** [open Simdows](https://simdows.coeurnix.workers.dev/app/) and drop a program, installer or ZIP file onto the page. Programs run on your own computer; your files are not uploaded anywhere. After the first visit it also works offline, and your browser can install it as an app.
 
-You need Node 20 or later, and Rust with the `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`).
+**On your own computer:** [download the latest release](https://github.com/coeurnix/simdows/releases/latest), about 0.7 MB. Unpack the ZIP and double-click the starter for your system. That's all. You don't need Node, Rust or anything else from this repository. (On Mac and Linux the starter uses Python 3, Ruby or PHP, one of which is often there already.)
+
+**On your own web site:** the `app` folder of that download is a finished static site. Copy it to any HTTPS host.
+
+## Try something
+
+Each of these loads the original program from a small [configuration file](demos/configs) and starts it. [All demos are here](https://simdows.coeurnix.workers.dev).
+
+| | | |
+|---|---|---|
+| [![OpenTTD](demos/web/shots/openttd.jpg)](https://simdows.coeurnix.workers.dev/play/openttd)<br>**[OpenTTD](https://simdows.coeurnix.workers.dev/play/openttd)**, trains and towns | [![Dwarf Fortress creating a world](demos/web/shots/dwarf-fortress.jpg)](https://simdows.coeurnix.workers.dev/play/dwarf-fortress)<br>**[Dwarf Fortress](https://simdows.coeurnix.workers.dev/play/dwarf-fortress)**, dreaming up a world | [![Neverball](demos/web/shots/neverball.jpg)](https://simdows.coeurnix.workers.dev/play/neverball)<br>**[Neverball](https://simdows.coeurnix.workers.dev/play/neverball)**, in OpenGL |
+| [![Freedoom](demos/web/shots/doom.jpg)](https://simdows.coeurnix.workers.dev/play/doom)<br>**[Chocolate Doom](https://simdows.coeurnix.workers.dev/play/doom)** with Freedoom | [![Beneath a Steel Sky](demos/web/shots/steel-sky.jpg)](https://simdows.coeurnix.workers.dev/play/steel-sky)<br>**[Beneath a Steel Sky](https://simdows.coeurnix.workers.dev/play/steel-sky)** in ScummVM | [![Celestia](demos/web/shots/celestia.jpg)](https://simdows.coeurnix.workers.dev/play/celestia)<br>**[Celestia](https://simdows.coeurnix.workers.dev/play/celestia)**, once around the Earth |
+| [![Dev-C++ and a plasma](demos/web/shots/devcpp.jpg)](https://simdows.coeurnix.workers.dev/play/devcpp)<br>**[Dev-C++](https://simdows.coeurnix.workers.dev/play/devcpp)** with a real GCC. Press F9 | [![Python and Tkinter](demos/web/shots/python.jpg)](https://simdows.coeurnix.workers.dev/play/python)<br>**[Python 2.7](https://simdows.coeurnix.workers.dev/play/python)** with IDLE and Tkinter | [![The Notepad++ installer](demos/web/shots/installers.jpg)](https://simdows.coeurnix.workers.dev/play/installers)<br>**[Installers](https://simdows.coeurnix.workers.dev/play/installers)**, for the joy of clicking Next |
+
+There is also the [Quake III Arena demo](https://simdows.coeurnix.workers.dev/play/quake3), which you install first, just like in 1999, a drawer of [puzzles](https://simdows.coeurnix.workers.dev/play/puzzles), a [command line](https://simdows.coeurnix.workers.dev/play/command-line) with a C compiler, [Barrage](https://simdows.coeurnix.workers.dev/play/barrage), and a tiny [Christmas game](https://simdows.coeurnix.workers.dev/play/love).
+
+## Why it's nice to have
+
+There are thousands of good programs that nobody will ever update. Some you miss, some you still need for one old file, and some you'd rather not run on your real computer at all.
+
+In Simdows a program gets its own pretend PC inside the browser's sandbox. It can't see your files, only what you give it, and it has no network unless a configuration grants one. If it makes a mess, throw that PC away, or run it as a temporary one that forgets everything. If you like how it's set up, save the disk to a file and carry on elsewhere.
+
+It is not a security product, though. The browser's sandbox does the heavy lifting, nobody has audited Simdows, and we'd ask you not to use it for studying live malware.
+
+## What doesn't work
+
+Quite a lot, and it's better to know before you try:
+
+- **32-bit programs only.** No 64-bit programs, and no 16-bit ones from the Windows 3.1 days.
+- **Windows XP SP3 is the goal.** Programs that need Windows Vista or later are refused with an explanation.
+- **No .NET**, drivers, services, or copy protection that wants a driver.
+- **No real networking.** Browsers don't offer raw connections, so online play, e-mail programs and web browsers won't get anywhere. HTTP to hosts you allow is the one exception.
+- **Microsoft's runtime libraries are not included.** If a program asks for something like `mfc42.dll` or `msvcp100.dll`, install the matching package inside Simdows, as you would have on a PC. The [Visual C++ packages from version 6 to 2015](docs/compatibility.md) install.
+- **One processor core per environment**, and heavy programs run slower than on real hardware. Eclipse needs about 20 seconds to start.
+- **A desktop computer with a current browser** is best. Nearly all testing so far was in Edge on Windows. Chrome should behave the same; Firefox and Safari need your reports.
+
+This is a testing release. Some programs will crash, and some will draw things in strange places. The [compatibility page](docs/compatibility.md) lists what was tried and how it went. If yours doesn't work, [please tell us](https://github.com/coeurnix/simdows/issues) which program and version it is, where to get it, and what the message says.
+
+## Put a program in your page
+
+```html
+<script type="module" src="simdows.js"></script>
+<simdows-os src="barrage.json" style="width:800px;height:600px"></simdows-os>
+```
+
+```json
+{
+  "name": "Barrage", "mode": "fullscreen",
+  "files": [{ "path": "C:\\Games", "url": "barrage.zip", "unzip": true }],
+  "start": ["C:\\Games\\barrage.exe"]
+}
+```
+
+Your page can write files, start programs, read what they print and save the disk. [Here is a page](https://simdows.coeurnix.workers.dev/embed) that puts a Windows C compiler behind a text box, and [here is the guide](docs/embedding.md).
+
+## Work on Simdows itself
+
+You only need this part to change Simdows. It takes Node 20 or later, and Rust with the `wasm32-unknown-unknown` target.
 
 ```
 npm install
 npm run build      # writes dist/
 npm run serve      # serves dist/ on this computer
+npm test           # compares with output recorded on Windows
 ```
 
-`dist/` is a static site: any HTTPS host works. Use a current Chrome, Edge, Firefox or Safari with WebAssembly SIMD and WebGL2. Development and automated testing so far used Edge on Windows only.
+`npm run test:browser` adds graphics, sound and the desktop, in headless Edge or Chrome. `npm run test:arity` checks the argument count of every exported function (needs `pip install ziglang`), `npm run bench` compares the speed with the same programs run natively, and `npm run package` builds the release ZIP. [Architecture](docs/architecture.md) explains how the pieces fit together, [Contributing](CONTRIBUTING.md) says what a change needs, and [`demos/`](demos) has everything behind the demo site.
 
-## Embed it
+The whole thing is about 0.5 MB to download, compressed, and it was written from public documentation and by watching what real Windows does. It contains no code from Windows, other emulators or compatibility layers. The one thing in it that comes from Microsoft is four of its public root certificates, so that installers can check their signatures.
 
-```html
-<script type="module" src="https://your.site/simdows/simdows.js"></script>
-<simdows-os src="app.json" mode="app" style="width:800px;height:600px"></simdows-os>
-```
+## About
 
-```json
-{
-  "name": "My program", "id": "my-program", "mode": "app",
-  "files": [{ "path": "C:\\App", "url": "app.zip", "unzip": true }],
-  "start": ["C:\\App\\app.exe"],
-  "exit": "close"
-}
-```
+The initial development was done with Opus 5.6, over two days at Christmas. That shows in both directions: more works than anyone would expect, and there are surely plenty of rough edges nobody has bumped into yet. Help is very welcome.
 
-See [Embedding and configuration](docs/embedding.md) and the working page in [`examples/`](examples/).
-
-## Develop
-
-| Command | What it does |
-|---|---|
-| `npm test` | Headless tests: CPU, Win32 behaviour compared with output recorded on Windows, storage, archives |
-| `npm run test:browser` | The same programs plus graphics, audio, desktop and embedding, in headless Edge or Chrome |
-| `npm run test:arity` | Compares the argument count of every export with the MinGW import definitions (needs `pip install ziglang`) |
-| `npm run bench` | Speed against the same programs run natively (Windows only) |
-
-[Architecture](docs/architecture.md) explains how the pieces fit together, and [Contributing](CONTRIBUTING.md) what a change needs.
-
-## Legal
-
-"Windows" is a trademark of Microsoft. Simdows is not affiliated with or endorsed by Microsoft. You need the right to use the programs you run in it.
-
-## License
-
-[MIT](LICENSE), copyright Coeurnix. Programs you run in Simdows keep their own licenses.
+Simdows is free software under the [MIT license](LICENSE), by Coeurnix. The programs in the demos belong to their authors and keep [their own licenses](demos/sources.mjs). "Windows" is a trademark of Microsoft; Simdows is not affiliated with or endorsed by Microsoft. You need the right to use the programs you run in it.

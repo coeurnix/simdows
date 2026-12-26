@@ -22,6 +22,7 @@ static mut NREG: usize = 0;
 static mut PROF: [[u32; 2]; PN] = [[0; 2]; PN]; // eip, count | top<<24
 static mut NSLOT: u32 = 0;
 static mut CAP: u32 = 0;
+static mut FIRST: u32 = 0;
 static mut USED: usize = 0;
 static mut HOT: u32 = 40;
 static mut TAIL: bool = true;
@@ -46,8 +47,8 @@ pub unsafe extern "C" fn lookup(eip: u32) -> u32 {
     if USED > HN * 3 / 4 { FLUSH = true; return enter as *const () as usize as u32 }
     if NSLOT >= CAP {
         let b = grow(2048);
-        NSLOT = b; CAP = b + 2048;
-        if CAP as usize >= HN { FLUSH = true; CAP = 0; NSLOT = 0; return enter as *const () as usize as u32 }
+        if CAP == 0 { NSLOT = b; FIRST = b }
+        CAP = b + 2048;
     }
     let s = NSLOT;
     NSLOT += 1;
@@ -74,8 +75,13 @@ unsafe fn drop_slot(s: u32) { STATE[s as usize] = 0; uninstall(s) }
 unsafe fn flush_all() {
     for k in 0..NREG { drop_slot(REGS[k][2]) }
     NREG = 0;
-    // Slots stay allocated; the hash is rebuilt lazily so stale direct links remain valid dispatch stubs.
-    if USED > HN * 3 / 4 { for e in HT.iter_mut() { *e = [0; 2] } USED = 0 }
+    // Table full: number the slots afresh. This runs at depth 0 only, where no translated frame is left that could
+    // still hold an old number, and every slot is a dispatch stub again.
+    if USED > HN * 3 / 4 {
+        for e in HT.iter_mut() { *e = [0; 2] }
+        for i in FIRST as usize..NSLOT as usize { STATE[i] = 0; FAILS[i] = 0 }
+        USED = 0; NSLOT = FIRST;
+    }
     FLUSH = false;
 }
 

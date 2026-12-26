@@ -33,6 +33,10 @@ worker      kernel + API libraries  processes, files, registry, windows, Win32 i
 
 **Packages** (`SIMDOWS1`, optionally gzipped) hold a JSON header with the configuration, followed by files and registry.
 
+**Change sets** use the same format. When an environment has been prepared, `store.js` keeps that state as its base; it shares blocks with the live files, so only changed files take space. Saving the changes compares the live tree and registry with the base (`disk.js`) and writes new and changed entries plus the names of removed ones. The header holds a hash of what the base was made from, which is how a mismatch is noticed.
+
+**Signatures.** `authenticode.js` checks the hash of a file, its signer, timestamp and certificate chain. Setup programs of Microsoft's runtime packages refuse to run when that fails. `roots.js` holds the four public root certificates they lead to.
+
 ## Why there is no hibernation
 
 Saving the running programs, to continue after the tab was closed, was measured before deciding against it.

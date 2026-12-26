@@ -1,0 +1,26 @@
+{
+  "name": "OpenTTD",
+  "id": "demo-openttd",
+  "mode": "fullscreen",
+  "persistence": "temporary",
+  "files": [
+    {
+      "path": "C:\\OpenTTD",
+      "url": "/files/openttd-1.4.4-windows-win32.zip",
+      "unzip": true
+    },
+    {
+      "path": "C:\\OpenTTD\\baseset",
+      "url": "/files/opengfx-0.5.2-all.zip",
+      "unzip": true
+    },
+    {
+      "path": "C:\\OpenTTD\\baseset",
+      "url": "/files/opensfx-0.2.3-all.zip",
+      "unzip": true
+    }
+  ],
+  "start": [
+    "C:\\OpenTTD\\openttd.exe"
+  ]
+}

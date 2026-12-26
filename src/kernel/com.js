@@ -1,5 +1,5 @@
 // COM objects implemented in JS: per-process vtables of API thunks, reference counting and QueryInterface.
-import { P, u8, r32, r16, w32, w16, wn, malloc, mfree, def, thunk, dv } from './rt.js';
+import { K, P, u8, r32, r16, w32, w16, wn, malloc, mfree, def, thunk, dv } from './rt.js';
 const hx = (v, n) => (v >>> 0).toString(16).padStart(n, '0');
 export const guid = p => { let s = `${hx(r32(p), 8)}-${hx(r16(p + 4), 4)}-${hx(r16(p + 6), 4)}-`; for (let i = 8; i < 16; i++) s += hx(u8[p + i], 2) + (i === 9 ? '-' : ''); return s; };
 export const wguid = (p, s) => { s = s.replace(/[{}]/g, ''); const h = s.replace(/-/g, ''); w32(p, parseInt(h.slice(0, 8), 16)); w16(p + 4, parseInt(h.slice(8, 12), 16)); w16(p + 6, parseInt(h.slice(12, 16), 16)); for (let i = 0; i < 8; i++) u8[p + 8 + i] = parseInt(h.substr(16 + 2 * i, 2), 16); return p; };
@@ -12,7 +12,7 @@ export function itf(name, base, iid, layout, impl = {}) {
   for (const e of layout.trim().split(/\s+/).filter(Boolean)) {
     let [, n, c, r] = e.match(/^([A-Za-z_]\w*?)(\d+)?(?:=(-?\w+))?$/); if (c && impl[n + c]) { n += c; c = undefined; } const f = impl[n]; if (!f && c === undefined) throw new Error(`${name}.${n} missing`);
     const k = f ? f.length : +c + 1, v = r !== undefined ? Number(r) | 0 : E_NOTIMPL; const d = def(`${name}::${n}`, () => 0, k * 4, 'com'); d.n = k;
-    d.f = !f ? () => v : k === 1 ? a => f(P.com.get(a)) : k === 2 ? (a, b) => f(P.com.get(a), b) : k === 3 ? (a, b, c_) => f(P.com.get(a), b, c_) : k === 4 ? (a, b, c_, d_) => f(P.com.get(a), b, c_, d_) : (a, ...r_) => f(P.com.get(a), ...r_);
+    d.f = !f ? () => { if (v === E_NOTIMPL && K.cfg.debug) K.host.log(`not implemented ${name}::${n}`); return v; } : k === 1 ? a => f(P.com.get(a)) : k === 2 ? (a, b) => f(P.com.get(a), b) : k === 3 ? (a, b, c_) => f(P.com.get(a), b, c_) : k === 4 ? (a, b, c_, d_) => f(P.com.get(a), b, c_, d_) : (a, ...r_) => f(P.com.get(a), ...r_);
     d.key = n; const i = m.findIndex(x => x.key === n); if (i >= 0) m[i] = d; else m.push(d);
   }
   ALL.push(I); return I;

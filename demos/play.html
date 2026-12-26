@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>{title} in Simdows</title>
+<meta name="description" content="{text}">
+<meta property="og:image" content="https://simdows.coeurnix.workers.dev/shots/{id}.jpg">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="play">
+<header class="bar"><a href="/">← All demos</a><h1>{title}</h1><p>{help}</p><button id="full" hidden>Full screen</button></header>
+<main class="stage">
+  <simdows-os src="/demos/{id}.json" autoboot="false" id="os" hidden></simdows-os>
+  <div class="start" id="start" style="background-image:url(/shots/{id}.jpg)"><div>
+    <h2>{title}</h2><p>{text}</p><p>{help}</p>
+    <button class="btn" id="go">Start ({size} MB to load)</button>
+    <small>{point} <a href="/demos/{id}.json">See the configuration</a><br>{credits}</small>
+  </div></div>
+</main>
+<script type="module" src="/app/simdows.js"></script>
+<script type="module" src="/play.js"></script>
+</body>
+</html>

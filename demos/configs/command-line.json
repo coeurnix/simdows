@@ -1,0 +1,13 @@
+{
+  "name": "Command line",
+  "id": "demo-command-line",
+  "persistence": "temporary",
+  "files": [
+    { "path": "C:\\", "url": "/files/tcc-0.9.27-win32-bin.zip", "unzip": true },
+    { "path": "C:\\", "url": "/files/sqlite-tools-win32-x86-3110100.zip", "unzip": true },
+    { "path": "C:\\demo\\demo.bat", "url": "/files/demo.bat" },
+    { "path": "C:\\demo\\mandel.c", "url": "/files/mandel.c" },
+    { "path": "C:\\demo\\planets.sql", "url": "/files/planets.sql" }
+  ],
+  "start": [{ "command": "C:\\WINDOWS\\system32\\cmd.exe", "args": "/k demo.bat", "cwd": "C:\\demo" }]
+}

@@ -29,6 +29,7 @@ Every key is optional. Unknown keys are an error, so typing mistakes don't pass 
 | `input` | `{gamepad: true, map: null, pointerLock: true}` | `map` assigns keys to pad controls, e.g. `{"b0": "Space", "a0-": "ArrowLeft"}` |
 | `mode` | `"desktop"` | `desktop`, `app` (program windows only) or `fullscreen` (the program fills the element) |
 | `persistence` | `"persistent"` | `persistent`, `temporary` (gone on close), `readonly` (C: cannot change), `disposable` (starts from the stored state, keeps nothing) |
+| `disk` | `[]` | Saved disks and change sets to start from: an address, `{url \| data \| base64}`, or a list. See [Saving the disk](#saving-the-disk) |
 | `files` | `[]` | `{path, url \| text \| base64 \| data, unzip}`. With `unzip`, `path` is a folder |
 | `directories` | `[]` | Folders to create |
 | `mounts` | `[]` | Disc images: `{name, url \| data, drive}` |
@@ -36,11 +37,12 @@ Every key is optional. Unknown keys are an error, so typing mistakes don't pass 
 | `install` | `[]` | Commands run once, in order, when the environment is first prepared |
 | `start` | `[]` | Commands run on every start |
 | `exit` | `"none"` | When the started programs have ended: `none`, `close` or `reset` |
-| `permissions` | `{network: [], clipboard: true, upload: true, download: true}` | `network` lists the hosts programs may contact over HTTP |
+| `permissions` | `{network: [], clipboard: true, upload: true, download: true, saveDisk: true}` | `network` lists the hosts programs may contact over HTTP. `saveDisk` allows saving the disk to a file |
 | `wallpaper` | `"horizon"` | |
+| `console` | `true` | `false` hides console windows; their text still arrives as `output` events |
 | `debug` | `false` | Report missing functions as `log` events |
 
-A command is a string or `{"command", "args", "cwd", "env"}`.
+A command is a string or `{"command", "args", "cwd", "env"}`. Without `cwd` a program starts in its own folder, those of Windows in `C:\`.
 
 Networking is off by default. Granted hosts are reachable through `wininet` and `urlmon` only, and the browser's cross-origin rules still apply. Sockets work between programs in the same environment, not to the outside.
 
@@ -61,9 +63,43 @@ const bytes = await os.fs.read('C:\\work\\out.txt');   // Uint8Array
 - **`registry`:** `get(key, name)`, `set(key, name, value)`, `keys(key)`, `remove(key, name)`
 - **Environments:** `snapshot(name)`, `restore(snapshot)`, `environments()`, `clone(id, name)`, `deleteEnvironment(id)`
 - **Packages:** `exportPackage({config, environment})` returns one self-contained file that `src` can load
+- **Disk:** `saveDisk({changes})` returns a `Blob`, `applyDisk(data)` loads one into the running environment, `canSave` tells whether saving is allowed
 - **`screenshot()`** returns the current picture
 
 Events: `ready`, `start` and `exit` (a program began or ended), `finished` (all started programs ended, `detail.code`), `output` (console text), `crash`, `error`, `log`, `saved`, `shutdown`.
+
+## Saving the disk
+
+The state of drive C: and the registry can be saved to a file and used by another configuration. Running programs and their memory are not part of it.
+
+| File | Contents | Use |
+|---|---|---|
+| Complete disk | All programs, files and settings | Works on its own |
+| Change set | What was added, changed or removed since the environment was prepared | Small; belongs with the disk or configuration it was made from |
+
+Visitors save one under Settings → Environments → **Save the disk to a file**. A page calls `saveDisk()`:
+
+```js
+const os = document.querySelector('simdows-os');
+const all = await os.saveDisk();                  // Blob, a complete disk
+const diff = await os.saveDisk({ changes: true }); // Blob, only the changes
+```
+
+Name the files under `disk` in a later configuration:
+
+```json
+{
+  "name": "My program", "id": "my-program-2",
+  "disk": ["base.simdows", "level-1.simdows"],
+  "start": ["C:\\App\\app.exe"]
+}
+```
+
+- `disk` applies when an environment is created. An `id` that already exists keeps its own state, so use a new `id` or `reset()` to start again from the files.
+- Order: complete disk, then `files`, `directories`, `registry` and `install`, then the change sets as listed.
+- A change set remembers what it was made from. Applied to something else it still loads, and a message says that files may be missing.
+- `applyDisk(data)` works on the running environment and closes its programs. A complete disk replaces drive C: and the registry, a change set is merged into them.
+- `permissions.saveDisk: false` turns saving off: the buttons disappear and `saveDisk()` fails. This is a setting for ordinary use, not copy protection, because everything the page loads is in the visitor's browser anyway.
 
 ## Addresses of the stand-alone page
 
@@ -80,4 +116,4 @@ An environment can run in one tab at a time. If it is already open elsewhere, th
 
 ## Embedding through an iframe
 
-Framing `index.html?parent=https://your.site` gives your origin its own environment and lets you send `{simdows: 1, id, op, args}` with `postMessage`. Operations: `run`, `processes`, `write`, `read`, `list`, `pause`, `snapshot`, `shutdown`.
+Framing `index.html?parent=https://your.site` gives your origin its own environment and lets you send `{simdows: 1, id, op, args}` with `postMessage`. Operations: `run`, `processes`, `write`, `read`, `list`, `pause`, `snapshot`, `saveDisk`, `applyDisk`, `shutdown`.

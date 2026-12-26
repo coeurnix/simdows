@@ -1,0 +1,5 @@
+exit 0
+round 0: dc2069f0
+round 1: dc2069f0
+round 2: dc2069f0
+hot: 29ae78a0

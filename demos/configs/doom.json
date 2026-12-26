@@ -1,0 +1,11 @@
+{
+  "name": "Chocolate Doom",
+  "id": "demo-doom",
+  "mode": "fullscreen",
+  "persistence": "temporary",
+  "files": [
+    { "path": "C:\\Doom", "url": "/files/chocolate-doom-3.0.1-win32.zip", "unzip": true },
+    { "path": "C:\\Doom", "url": "/files/freedoom-0.12.1.zip", "unzip": true }
+  ],
+  "start": [{ "command": "C:\\Doom\\chocolate-doom.exe", "args": "-iwad freedoom-0.12.1\\freedoom1.wad", "cwd": "C:\\Doom" }]
+}

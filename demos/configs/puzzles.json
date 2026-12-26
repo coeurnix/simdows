@@ -1,0 +1,11 @@
+{
+  "name": "Puzzles",
+  "id": "demo-puzzles",
+  "persistence": "temporary",
+  "files": [{ "path": "C:\\Documents and Settings\\User\\Desktop\\Puzzles", "url": "/files/puzzles.zip", "unzip": true }],
+  "start": [
+    "C:\\Documents and Settings\\User\\Desktop\\Puzzles\\mines.exe",
+    "C:\\Documents and Settings\\User\\Desktop\\Puzzles\\untangle.exe",
+    "C:\\Documents and Settings\\User\\Desktop\\Puzzles\\bridges.exe"
+  ]
+}

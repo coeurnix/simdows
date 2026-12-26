@@ -1,0 +1,14 @@
+exit 0
+args [] []
+t1.bat | none: exit 7
+args [one] [two]
+t1.bat | t1.bat one two: exit 7
+args [one] []
+t1.bat | "t1.bat" one: exit 7
+args [one] []
+none | t1.bat one: exit 7
+none | t1 one: failed 2
+.\t3.cmd | nosuch 2>nul: exit 1
+t3.cmd | none: exit 1
+t2.txt | none: failed 193
+none | t2.txt: failed 193

@@ -1,0 +1,48 @@
+exit 0
+enter, inner dialog, checkbox
+  outer asked for its default
+  outer command id 1 code 0 control of outer
+  returned 1
+  focus 11
+enter, outer dialog, checkbox
+  outer asked for its default
+  outer command id 1 code 0 control of outer
+  returned 1
+  focus 11
+escape, inner dialog
+  outer command id 2 code 0 control of outer
+  returned 1
+  focus 11
+tab, inner dialog, checkbox
+  inner command id 12 code 256 control of inner
+  outer asked for its default
+  returned 1
+  focus 12
+enter, inner dialog, edit
+  outer asked for its default
+  outer command id 1 code 0 control of outer
+  returned 1
+  focus 12
+tab, inner dialog, edit
+  inner command id 12 code 512 control of inner
+  outer asked for its default
+  returned 1
+  focus 1
+tab, inner dialog, button of the outer
+  returned 1
+  focus 2
+enter, inner dialog, button of the outer
+  outer command id 2 code 0 control of outer
+  returned 1
+  focus 2
+paint order 101 102 103
+after everything is invalid 101 102 103
+UpdateWindow 101 102 103
+collapse and reset, open 0
+  notify -409 action 0
+  notify -409 action 0
+  returned 0, 1 items, state 0
+collapse and reset, open 1
+  notify -409 action 0
+  notify -409 action 0
+  returned 1, 1 items, state 0

@@ -1,6 +1,6 @@
 // COM between processes: class objects of server programs, proxies, and argument marshalling driven by type libraries.
 // A value travels as plain JS data: read from the caller's memory, written into the server's, and back for [out] arguments.
-import { K, P, T, W, u8, r32, r16, w32, w16, malloc, mfree, api, createThread, wake, now, def, SP } from '../rt.js';
+import { K, P, T, DLLS, W, u8, r32, r16, w32, w16, malloc, mfree, api, createThread, wake, now, def, SP } from '../rt.js';
 import { Com, IUnknown, guid, wguid, vcall, addref, relref, E_FAIL, E_NOINTERFACE, E_NOTIMPL, CLASS_E_NOTREG } from '../com.js';
 import { Q, poke, runSent } from '../win.js'; import { samk } from './ole32.js'; import { expand } from './kernel32.js'; import { spawn } from '../boot.js';
 import { UNK, DISP, regLib, plain, base, sizeOf } from './typelib.js';
@@ -98,6 +98,7 @@ api('ole32', {
   *CoRevokeClassObject(ck) { revoke(K.classes, ck); const e = P.clsck?.get(ck); if (!e) return E_FAIL; P.clsck.delete(ck); if (P.clsreg.get(e[0]) === e[1]) P.clsreg.delete(e[0]); yield* relref(e[1]); return 0; },
   CoAddRefServerProcess() { return P.srv = (P.srv | 0) + 1; }, CoReleaseServerProcess() { return P.srv = Math.max(0, (P.srv | 0) - 1); },
   *CoLockObjectExternal(u, f, l) { if (f) yield* addref(u); else yield* relref(u); return 0; },
-  CoInitializeEx(p, m) { if (!(m & 2)) T.mta = true; P.coin = (P.coin | 0) + 1; return P.coin > 1 ? 1 : 0; },
+  CoInitializeEx(p, m) { if (T.coin && !!T.mta === !!(m & 2)) return 0x80010106 | 0; if (!(m & 2)) T.mta = true; T.coin = (T.coin | 0) + 1; return T.coin > 1 ? 1 : 0; }, CoInitialize(p) { return coin(2); }, OleInitialize(p) { return coin(2); }, CoUninitialize() { uncoin(); }, OleUninitialize() { uncoin(); },
 });
+function coin(m) { return DLLS.ole32.fns.get('CoInitializeEx').f(0, m); } function uncoin() { if (T.coin && !--T.coin) T.mta = false; }
 api('oleaut32', { *RegisterActiveObject(u, c, f, p) { w32(p, reg(K.active ??= new Map(), guid(c), { v: yield* exp(u, UNK) })); return 0; }, RevokeActiveObject(ck, p) { return revoke(K.active, ck) ? 0 : E_FAIL; }, *GetActiveObject(c, r, q) { const e = K.active?.get(guid(c)); if (!e) { w32(q, 0); return 0x800401e3 | 0; } e.v.s.n++; w32(q, yield* imp({ ...e.v })); return 0; } });

@@ -1,0 +1,8 @@
+{
+  "name": "Dwarf Fortress",
+  "id": "demo-dwarf-fortress",
+  "mode": "fullscreen",
+  "persistence": "temporary",
+  "files": [{ "path": "C:\\DF", "url": "/files/df_34_11_win.zip", "unzip": true }],
+  "start": ["C:\\DF\\Dwarf Fortress.exe"]
+}

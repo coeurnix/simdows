@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simdows: old Windows programs in your browser</title>
+<meta name="description" content="Run 32-bit Windows XP programs in a web page. Try Eclipse, Quake III, OpenTTD, Dwarf Fortress and more, or drop in your own.">
+<meta property="og:title" content="Simdows: old Windows programs in your browser">
+<meta property="og:image" content="https://simdows.coeurnix.workers.dev/shots/eclipse.jpg">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="brand"><img src="/app/icon.svg" alt="">Simdows</div>
+    <h1>Old Windows programs, in your browser</h1>
+    <p>Simdows runs unmodified 32-bit programs from the Windows XP years. They stay inside the page: no files of yours, no network, nothing to install.</p>
+    <div class="act"><a class="btn" href="/app/">Open the desktop</a><a class="btn alt" href="https://github.com/coeurnix/simdows">Code and downloads</a></div>
+  </div>
+  <a href="/play/eclipse"><img class="pic" src="/shots/eclipse.jpg" width="1280" height="800" alt="Eclipse with a Java project, and the fireworks window it started, on the Simdows desktop"></a>
+</div></header>
+<div class="wrap">
+<section><h2>Play</h2><div class="grid"><!--play--></div></section>
+<section><h2>Work</h2><p class="lead">Editors, compilers and installers. What you change here is gone when you close the page.</p><div class="grid"><!--work--></div></section>
+<section><h2>Put a program in your own page</h2><p class="lead">A demo is one HTML element and a short JSON file that names the original download. Your page can also write files, start programs and read what they print.</p>
+<div class="two"><pre>&lt;script type="module" src="simdows.js"&gt;&lt;/script&gt;
+&lt;simdows-os src="barrage.json"&gt;&lt;/simdows-os&gt;</pre><pre>{ "name": "Barrage", "mode": "fullscreen",
+  "files": [{ "path": "C:\\Games",
+              "url": "barrage.zip", "unzip": true }],
+  "start": ["C:\\Games\\barrage.exe"] }</pre></div>
+<div class="act"><a class="btn" href="/embed">See it embedded, with a C compiler</a><a class="btn alt" href="https://github.com/coeurnix/simdows/blob/main/docs/embedding.md">Read the guide</a></div></section>
+<section><h2>What to expect</h2><p class="lead">This is a testing release. Many programs work and many do not. It is for 32-bit programs that ran on Windows XP SP3: no 64-bit or 16-bit programs, no .NET, no drivers, and nothing made for Windows Vista or later. A desktop computer with a current browser is best. So far it has been tested mostly in Edge on Windows. The <a href="https://github.com/coeurnix/simdows/blob/main/docs/compatibility.md">compatibility list</a> has the details.</p></section>
+<section><h2>Programs and licenses</h2><p class="lead">The downloads are served unchanged. Each keeps its own license, and the authors have no connection with Simdows.</p><div class="scroll"><table><thead><tr><th>Program</th><th>License</th><th>Source code</th></tr></thead><tbody><!--sources--></tbody></table></div></section>
+<footer><p>Simdows is open source under the MIT license, by Coeurnix. It contains no Windows code and is not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft.</p><p>These pages set no cookies and count no visitors.</p></footer>
+</div>
+</body>
+</html>

@@ -28,13 +28,17 @@ const prot = c => c & 0x20000000 ? c & 0x80000000 ? 0x40 : 0x20 : c & 0x80000000
 export function map(pe, fixed) {
   const vm = P.vm;
   let base = vm.alloc(pe.base, pe.size, 4, 'image');
-  if (!base) { if (!pe.dir(5)[0] || fixed && pe.chars & 1) throw new Fatal(`Image base 0x${pe.base.toString(16)} is unavailable and the file has no relocations.`); base = vm.alloc(0, pe.size, 4, 'image'); if (!base) throw new Fatal('Not enough memory to load image.'); }
+  if (!base) { /* a file that is not marked as stripped simply has nothing to adjust, such as one with resources only */ if (pe.chars & 1 && (!pe.dir(5)[0] || fixed)) throw new Fatal(`Image base 0x${pe.base.toString(16)} is unavailable and the file has no relocations.`); base = vm.alloc(0, pe.size, 4, 'image'); if (!base) throw new Fatal('Not enough memory to load image.'); }
   u8.set(pe.b.subarray(0, Math.min(pe.hdr, pe.b.length)), base);
   for (const s of pe.sec) { const n = Math.min(s.rs, (s.vs || s.rs) + 4095 & ~4095, pe.b.length - s.ro, pe.size - s.va); if (n > 0) u8.set(pe.b.subarray(s.ro, s.ro + n), base + s.va); }
   const delta = base - pe.base, [ra, rn] = pe.dir(5);
   if (delta && ra) {
+    // Some old MinGW files hold the whole table twice; a repeated block must not be applied again.
+    const seen = new Map();
     for (let p = base + ra, e = Math.min(p + rn, base + pe.size); p < e;) {
       const pg = base + r32(p), sz = r32(p + 4); if (sz < 8) break;
+      const was = seen.get(pg); seen.set(pg, p);
+      if (was && r32(was + 4) === sz && u8.subarray(p, p + sz).every((x, i) => x === u8[was + i])) { p += sz; continue; }
       for (let q = p + 8; q < p + sz; q += 2) { const v = r16(q), a = pg + (v & 0xfff); if (v >> 12 === 3) w32(a, r32(a) + delta); }
       p += sz;
     }
@@ -103,13 +107,20 @@ function builtin(name) {
   m = { file, path: 'C:\\WINDOWS\\system32\\' + file, lib: L, base: facade(L, file), refs: 1, data: {}, size: 0x1000 };
   P.mods.push(m); return m;
 }
+/** Libraries that a file, if there is one, replaces. */
+export const native = n => NATIVE.test(base(n));
 const NATIVE = /^(msvcp\d+|msvcr[789]\d|msvcr1\d\d|mfc\d+|d3dx\d.*|xaudio.*|unicows)/;
+/** The newest side-by-side copy of a DLL, as version policies would choose. */
+function sxs(n) {
+  let best = null, top = null; for (const d of K.vfs.get('C:\\WINDOWS\\WinSxS')?.kids.values() ?? []) { const f = d.kids?.get(n.toLowerCase()), v = /_(\d+)\.(\d+)\.(\d+)\.(\d+)_/.exec(d.name)?.slice(1).map(Number) ?? [0]; if (!f?.data) continue; const i = v.findIndex((x, i) => x !== top?.[i]); if (!top || i >= 0 && v[i] > (top[i] ?? 0)) { top = v; best = f; } }
+  return best?.path ?? null;
+}
 /** Locate a DLL file following the Win32 search order. */
 export function locate(name, dirs) {
   let n = name; if (!/\.[^.\\/]*$/.test(n)) n += '.dll';
   if (/[\\/]/.test(n)) { const p = P.vfsabs(n); return K.vfs.get(p)?.data ? p : null; }
   for (const d of dirs ?? [P.dir, P.cwd, ...(P.dlldir ? [P.dlldir] : []), 'C:\\WINDOWS\\system32', 'C:\\WINDOWS\\system', 'C:\\WINDOWS', ...(P.env.get('PATH')?.[1] ?? '').split(';').filter(Boolean)]) { const p = K.vfs.abs(d + '\\' + n), q = K.vfs.get(p); if (q?.data && !(q.data.len < 4096 && DLLS[canon(n)])) return p; }
-  return null;
+  return sxs(n);
 }
 /** Load a module and its dependencies; runs DllMain. Generator: yields guest calls. Returns module or null. */
 export function* load(name, flags = 0) {
@@ -182,7 +193,7 @@ function rdir(b, off, id) { // find entry in directory; id undefined -> first
 export function rlist(m, off = 0) { if (!m?.pe) return []; const [ra] = m.pe.dir(2); if (!ra) return []; const b = m.base + ra, o = []; const n = r16(b + off + 12) + r16(b + off + 14); for (let i = 0; i < n; i++) { const e = b + off + 16 + 8 * i, v = r32(e); o.push([v < 0 ? rwn(b + (v & 0x7fffffff) + 2, r16(b + (v & 0x7fffffff))) : v, r32(e + 4) & 0x7fffffff]); } return o; }
 /** Find resource; returns {a: address, n: size, e: data entry address} or null. type/name are ids or strings. */
 export function res(m, type, name, lang) {
-  if (!m?.pe) return null;
+  if (!m?.pe) return m ? K.ownres?.(m, type, name) ?? null : null;
   const [ra] = m.pe.dir(2); if (!ra) return null;
   const b = m.base + ra, up = x => typeof x === 'string' ? x.toUpperCase() : x;
   const t = rdir(b, 0, up(type)); if (t === null) return null;
